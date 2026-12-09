@@ -1,0 +1,8 @@
+{
+  "versionCode": 25,
+  "versionName": "1.4.11",
+  "url": "nasiye-1.4.11.apk",
+  "sha256": "7920241f040aa80f55848f7b39215debb26a7068b2e0ce00f199781458fab624",
+  "notes": "1.4.11: update checks tell the server who you are, so new releases can go to test clients first. USSD unchanged from 1.4.10.",
+  "mandatory": false
+}

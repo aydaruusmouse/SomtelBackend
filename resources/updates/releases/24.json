@@ -1,0 +1,8 @@
+{
+  "versionCode": 24,
+  "versionName": "1.4.10",
+  "url": "nasiye-1.4.10.apk",
+  "sha256": "d7df77647dff7a82abe98922063dbfe33537ab97f691467c822a0c2b5e4839c8",
+  "notes": "1.4.10: USSD works the same as 1.4.6 again (no SIM blocking, dials on the default SIM). Balance stays on *800# (dollar). Bank transfers continue past the account picker.",
+  "mandatory": false
+}
