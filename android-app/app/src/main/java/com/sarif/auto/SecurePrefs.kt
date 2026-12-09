@@ -417,11 +417,23 @@ class SecurePrefs(context: Context) {
     val isAccountSignedIn: Boolean
         get() = isUserRegistered && isSessionActive && hasAccountToken
 
-    /** License ended (portal end date passed) while still signed in. */
+    /** Grace days after the license end during which sending continues (set on the portal). */
+    val licenseGraceDays: Int
+        get() = LicenseJwtVerifier.graceDays(licenseJwt)
+
+    /** When sending really stops: license end + grace days (0 = no end date). */
+    val licenseStopsAtMs: Long
+        get() {
+            val end = LicenseJwtVerifier.licenseEndMs(licenseJwt) ?: return 0L
+            if (end <= 0L) return 0L
+            return end + licenseGraceDays * 24L * 60 * 60 * 1000
+        }
+
+    /** License ended and its grace days are over: automation stops (still signed in). */
     val isLicenseEnded: Boolean
         get() {
-            val end = LicenseJwtVerifier.licenseEndMs(licenseJwt) ?: return false
-            return end in 1..System.currentTimeMillis()
+            val stops = licenseStopsAtMs
+            return stops in 1..System.currentTimeMillis()
         }
 
     /** The license is running: automation may start. */
@@ -448,7 +460,9 @@ class SecurePrefs(context: Context) {
                         true
                     } else {
                         LicenseRefresher.maybeRefresh(appContext)
-                        false
+                        // Grace days after the license end: the genuine token still lets automation run.
+                        LicenseJwtVerifier.verify(appContext, jwt, deviceId, ignoreExpiry = true) ==
+                            LicenseJwtVerifier.Result.Ok
                     }
                 }
                 else -> {

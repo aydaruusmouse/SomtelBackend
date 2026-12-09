@@ -73,6 +73,19 @@
 </div>
 <div style="margin-top:.75rem;">{{ $payments->links() }}</div>
 
+<div class="card" style="margin-top:1.25rem;">
+    <h2 style="margin-top:0;">Renewal settings</h2>
+    <form action="{{ route('portal.billing.settings.save') }}" method="post" class="bill-row">
+        @csrf
+        <div class="field" style="flex:1 1 9rem;"><label>SLSH rate (SLSH per $1)</label><input type="number" step="0.01" min="1" name="slsh_rate" value="{{ $settings->slsh_rate }}" required></div>
+        <div class="field" style="flex:1 1 9rem;"><label>Grace days after expiry (still sending)</label><input type="number" min="0" max="60" name="grace_days" value="{{ $settings->grace_days }}" required></div>
+        <div class="field" style="flex:1 1 9rem;"><label>Daily reminder starts N days before expiry</label><input type="number" min="0" max="60" name="reminder_days_before" value="{{ $settings->reminder_days_before }}" required></div>
+        <div class="field" style="flex:1 1 9rem;"><label>Reminder time (phone's local time)</label><input type="time" name="reminder_time" value="{{ $settings->reminder_time }}" required></div>
+        <div class="field" style="flex:1 1 9rem;"><label>Support phone (optional)</label><input name="support_phone" value="{{ $settings->support_phone }}"></div>
+        <button class="btn btn--primary">Save</button>
+    </form>
+</div>
+
 <div class="bill-grid">
     <div class="card">
         <h2 style="margin-top:0;">Plans</h2>
@@ -83,7 +96,7 @@
                 <input type="hidden" name="id" value="{{ $plan?->id }}">
                 <div class="field" style="flex:2 1 8rem;"><label>Name</label><input name="name" value="{{ $plan?->name }}" placeholder="1 month" required></div>
                 <div class="field" style="flex:1 1 4rem;"><label>Days</label><input type="number" name="days" min="1" value="{{ $plan?->days ?? 30 }}" required></div>
-                <div class="field" style="flex:1 1 5rem;"><label>Price</label><input type="number" step="0.01" min="0" name="price" value="{{ $plan?->price }}" required></div>
+                <div class="field" style="flex:1 1 5rem;"><label>Price{{ $plan ? ' ≈ '.number_format($settings->slsh($plan->price)).' SLSH' : '' }}</label><input type="number" step="0.01" min="0" name="price" value="{{ $plan?->price }}" required></div>
                 <div class="field" style="flex:1 1 4rem;"><label>Currency</label><input name="currency" value="{{ $plan?->currency ?? 'USD' }}" required></div>
                 <div class="field" style="flex:0 1 3.5rem;"><label>Order</label><input type="number" name="sort" value="{{ $plan?->sort ?? 0 }}"></div>
                 <label style="display:flex;gap:.3rem;align-items:center;"><input type="checkbox" name="is_active" value="1" @checked($plan?->is_active ?? true)> Active</label>
@@ -108,6 +121,12 @@
                 <div class="field" style="flex:1 1 6rem;"><label>Company</label><input name="company" value="{{ $ch?->company }}" placeholder="somtel"></div>
                 <div class="field" style="flex:1 1 7rem;"><label>Account / merchant no.</label><input name="account_number" value="{{ $ch?->account_number }}" required></div>
                 <div class="field" style="flex:1 1 7rem;"><label>Account name</label><input name="account_name" value="{{ $ch?->account_name }}"></div>
+                <div class="field" style="flex:2 1 12rem;"><label>Pay code (optional, {MERCHANT} {AMOUNT})</label><input name="pay_code" value="{{ $ch?->pay_code }}" placeholder="*773*{MERCHANT}*{AMOUNT}#"></div>
+                <div class="field" style="flex:0 1 6rem;"><label>Amount in</label>
+                    <select name="pay_currency">
+                        @foreach (['USD', 'SLSH'] as $cur)<option value="{{ $cur }}" @selected(($ch?->pay_currency ?? 'USD') === $cur)>{{ $cur }}</option>@endforeach
+                    </select>
+                </div>
                 <div class="field" style="flex:1 1 100%;"><label>Instructions</label><textarea name="instructions" rows="2" placeholder="Dial *110*... then enter the merchant number">{{ $ch?->instructions }}</textarea></div>
                 <div class="field" style="flex:0 1 3.5rem;"><label>Order</label><input type="number" name="sort" value="{{ $ch?->sort ?? 0 }}"></div>
                 <label style="display:flex;gap:.3rem;align-items:center;"><input type="checkbox" name="is_active" value="1" @checked($ch?->is_active ?? true)> Active</label>

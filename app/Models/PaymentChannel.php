@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class PaymentChannel extends Model
 {
-    protected $fillable = ['name', 'company', 'account_number', 'account_name', 'instructions', 'is_active', 'sort'];
+    protected $fillable = ['name', 'company', 'account_number', 'account_name', 'pay_code', 'pay_currency', 'instructions', 'is_active', 'sort'];
 
     protected function casts(): array
     {
@@ -27,6 +27,8 @@ class PaymentChannel extends Model
             'company' => $this->company,
             'account_number' => $this->account_number,
             'account_name' => $this->account_name,
+            'pay_code' => $this->pay_code,
+            'pay_currency' => $this->pay_currency ?: 'USD',
             'instructions' => $this->instructions,
         ];
     }

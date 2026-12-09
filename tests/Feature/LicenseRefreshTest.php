@@ -62,7 +62,7 @@ class LicenseRefreshTest extends TestCase
         $this->actingAs($admin)->post("/portal/licenses/{$license->id}/extend", ['expires_at' => $newEnd])
             ->assertRedirect();
         $license->refresh();
-        $this->assertSame($newEnd, $license->expires_at->format('Y-m-d'));
+        $this->assertSame($newEnd, $license->expires_at->copy()->timezone(config('licensing.portal_timezone'))->format('Y-m-d'));
 
         $state = $this->heartbeat($token);
         $this->assertSame('ok', $state['status']);

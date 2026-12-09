@@ -557,4 +557,9 @@
     <string name="language_somali" translatable="false">Soomaali</string>
     <string name="toast_license_ended_renew">License ended. Renew it to start again.</string>
     <string name="btn_license_renew">License &amp; renewal</string>
+    <string name="renew_notify_title_soon">Your subscription expires soon</string>
+    <string name="renew_notify_title_grace">Subscription expired</string>
+    <string name="renew_notify_title_stopped">Sending has stopped</string>
+    <string name="renew_notify_tap">tap to renew</string>
+    <string name="btn_renew">Renew</string>
 </resources>

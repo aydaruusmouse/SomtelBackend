@@ -50,6 +50,17 @@ object LicenseJwtVerifier {
         }
     }
 
+    /** Grace days after `lexp` during which the app keeps sending (`grace` claim; 0 when absent). */
+    fun graceDays(jwt: String?): Int {
+        val parts = jwt?.trim()?.split('.') ?: return 0
+        if (parts.size != 3) return 0
+        return try {
+            decodeJwtJson(parts[1]).optInt("grace", 0).coerceIn(0, 60)
+        } catch (_: Exception) {
+            0
+        }
+    }
+
     /**
      * Real license end from the `lexp` claim (millis; 0 = no end date). Falls back to `exp` for
      * tokens issued before the server sent `lexp` — `exp` is capped at the token TTL (30 days).

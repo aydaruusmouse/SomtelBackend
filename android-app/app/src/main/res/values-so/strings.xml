@@ -459,4 +459,9 @@
     <string name="language_button">Language / Luqadda: %1$s</string>
     <string name="toast_license_ended_renew">Liisanku wuu dhacay. Cusboonaysii si aad u bilowdo.</string>
     <string name="btn_license_renew">Liisanka &amp; cusboonaysiin</string>
+    <string name="renew_notify_title_soon">Rukhsaddaadu waxay dhacaysaa dhowaan</string>
+    <string name="renew_notify_title_grace">Rukhsaddii way dhacday</string>
+    <string name="renew_notify_title_stopped">Dirista way istaagtay</string>
+    <string name="renew_notify_tap">taabo si aad u cusboonaysiiso</string>
+    <string name="btn_renew">Cusboonaysii</string>
 </resources>

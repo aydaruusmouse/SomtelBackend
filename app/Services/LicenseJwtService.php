@@ -60,6 +60,8 @@ class LicenseJwtService
             // Real license end (unix seconds, 0 = no end date). `exp` is capped at the token TTL, so the
             // app shows and reminds about this one, and refreshes the token before `exp`.
             'lexp' => $license->expires_at?->getTimestamp() ?? 0,
+            // Days the app keeps sending after `lexp` ("sending stops in N day(s)"), set on the portal.
+            'grace' => \App\Models\BillingSetting::current()->grace_days,
         ];
 
         if ($account !== null) {

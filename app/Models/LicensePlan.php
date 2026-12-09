@@ -27,6 +27,7 @@ class LicensePlan extends Model
             'days' => $this->days,
             'price' => (string) $this->price,
             'currency' => $this->currency,
+            'price_slsh' => BillingSetting::current()->slsh($this->price),
         ];
     }
 }

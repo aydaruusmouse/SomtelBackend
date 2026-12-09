@@ -3,6 +3,8 @@ package com.sarif.auto
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -197,6 +199,7 @@ class DashboardHomeFragment : Fragment() {
         binding.textMetricLicense.setOnClickListener {
             startActivity(android.content.Intent(requireContext(), LicenseActivity::class.java))
         }
+        bindLicenseWarning()
         val expiresAt = prefs.licenseExpiresAtMs
         binding.textMetricLicenseExpires.text = formatLicenseRemaining(expiresAt)
         binding.textMetricLicenseExpires.setTextColor(
@@ -353,6 +356,29 @@ class DashboardHomeFragment : Fragment() {
                 return "$$formatted"
             }
             return if (t.startsWith("$")) t else "$$t"
+        }
+    }
+
+    /** "⚠ Expired — sending stops in 3 day(s)  [Renew]" under the greeting; hidden while all is well. */
+    private fun bindLicenseWarning() {
+        val ctx = context ?: return
+        val status = BillingStatus.current(ctx)
+        val show = status.level != BillingStatus.Level.OK
+        binding.rowLicenseWarning.visibility = if (show) View.VISIBLE else View.GONE
+        if (show) {
+            binding.textLicenseWarning.text = "⚠ " + status.text
+            binding.btnLicenseRenew.setOnClickListener {
+                startActivity(android.content.Intent(ctx, LicenseActivity::class.java))
+            }
+        }
+        // Keep the portal's reminder settings fresh (twice a day at most).
+        if (BillingStatus.settingsAgeMs(ctx) > 12 * 60 * 60 * 1000L) {
+            viewLifecycleOwner.lifecycleScope.launch {
+                runCatching { BillingApi.load(SecurePrefs(ctx)) }.getOrNull()?.let {
+                    BillingStatus.saveSettings(ctx, it.settings)
+                    LicenseExpiryReminder.schedule(ctx)
+                }
+            }
         }
     }
 }

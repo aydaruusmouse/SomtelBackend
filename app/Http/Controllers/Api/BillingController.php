@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\BillingSetting;
 use App\Models\License;
 use App\Models\LicensePayment;
 use App\Models\LicensePlan;
@@ -32,6 +33,8 @@ class BillingController extends Controller
         }
 
         return response()->json([
+            'settings' => BillingSetting::current()->toApi(),
+            'phone' => $license->appAccount?->phone,
             'license' => [
                 'expires_at' => $license->expires_at?->toIso8601String(),
                 'status' => $license->isRevoked() ? 'revoked' : ($license->isExpired() ? 'expired' : 'active'),
@@ -53,7 +56,7 @@ class BillingController extends Controller
         $data = $request->validate([
             'plan_id' => ['required', 'integer'],
             'channel_id' => ['required', 'integer'],
-            'reference' => ['required', 'string', 'min:3', 'max:120'],
+            'reference' => ['nullable', 'string', 'min:3', 'max:120'],
             'payer_phone' => ['nullable', 'string', 'max:32'],
         ]);
         $plan = LicensePlan::query()->where('is_active', true)->find($data['plan_id']);
@@ -61,8 +64,8 @@ class BillingController extends Controller
         if ($plan === null || $channel === null) {
             return response()->json(['message' => 'That plan or payment channel is no longer available.'], 422);
         }
-        $reference = strtoupper(preg_replace('/\s+/', '', $data['reference']));
-        if (LicensePayment::query()->where('payment_channel_id', $channel->id)->where('reference', $reference)->exists()) {
+        $reference = isset($data['reference']) ? strtoupper(preg_replace('/\s+/', '', $data['reference'])) : null;
+        if ($reference !== null && LicensePayment::query()->where('payment_channel_id', $channel->id)->where('reference', $reference)->exists()) {
             return response()->json(['message' => 'This transaction ID was already submitted.'], 422);
         }
         if (LicensePayment::query()->where('license_id', $license->id)->where('status', LicensePayment::PENDING)->count() >= 3) {
@@ -80,7 +83,8 @@ class BillingController extends Controller
             'currency' => $plan->currency,
             'channel_name' => $channel->name,
             'reference' => $reference,
-            'payer_phone' => $data['payer_phone'] ?? null,
+            // No number given: paid from the account's own phone.
+            'payer_phone' => ($data['payer_phone'] ?? null) ?: $license->appAccount?->phone,
             'device_id' => trim((string) $request->input('device_id')),
             'status' => LicensePayment::PENDING,
         ]);

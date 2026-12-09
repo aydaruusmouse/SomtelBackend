@@ -86,6 +86,42 @@
                     android:src="@drawable/ic_theme_moon"
                     app:tint="@color/sarif_accent" />
             </LinearLayout>
+
+            <!-- License warning: expiring soon / expired (grace) / stopped — Renew opens the payment page -->
+            <LinearLayout
+                android:id="@+id/rowLicenseWarning"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <TextView
+                    android:id="@+id/textLicenseWarning"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textColor="#FFB4AB"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    tools:text="⚠ Expired — sending stops in 3 day(s)" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnLicenseRenew"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="18dp"
+                    android:text="@string/btn_renew"
+                    android:textColor="@android:color/white"
+                    app:backgroundTint="#D32F2F"
+                    app:cornerRadius="20dp" />
+            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout

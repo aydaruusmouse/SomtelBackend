@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Models\BillingSetting;
 use App\Models\LicensePayment;
 use App\Models\LicensePlan;
 use App\Models\PaymentChannel;
@@ -29,6 +30,7 @@ class BillingController extends Controller
             'pendingCount' => LicensePayment::query()->where('status', LicensePayment::PENDING)->count(),
             'plans' => LicensePlan::query()->orderBy('sort')->orderBy('days')->get(),
             'channels' => PaymentChannel::query()->orderBy('sort')->orderBy('id')->get(),
+            'settings' => BillingSetting::current(),
         ]);
     }
 
@@ -66,6 +68,20 @@ class BillingController extends Controller
         return back()->with('status', 'Plan saved.');
     }
 
+    public function saveSettings(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'slsh_rate' => ['required', 'numeric', 'min:1'],
+            'grace_days' => ['required', 'integer', 'min:0', 'max:60'],
+            'reminder_days_before' => ['required', 'integer', 'min:0', 'max:60'],
+            'reminder_time' => ['required', 'date_format:H:i'],
+            'support_phone' => ['nullable', 'string', 'max:32'],
+        ]);
+        BillingSetting::current()->update($data);
+
+        return back()->with('status', 'Renewal settings saved. Phones pick up the grace days at their next license refresh.');
+    }
+
     public function deletePlan(LicensePlan $plan): RedirectResponse
     {
         LicensePayment::query()->where('license_plan_id', $plan->id)->exists()
@@ -83,6 +99,8 @@ class BillingController extends Controller
             'company' => ['nullable', 'string', 'max:40'],
             'account_number' => ['required', 'string', 'max:60'],
             'account_name' => ['nullable', 'string', 'max:120'],
+            'pay_code' => ['nullable', 'string', 'max:120'],
+            'pay_currency' => ['required', 'in:USD,SLSH'],
             'instructions' => ['nullable', 'string', 'max:1000'],
             'sort' => ['nullable', 'integer'],
         ]);

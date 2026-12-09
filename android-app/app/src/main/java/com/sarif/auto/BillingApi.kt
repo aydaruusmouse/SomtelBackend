@@ -18,12 +18,14 @@ object BillingApi {
         .readTimeout(20, TimeUnit.SECONDS)
         .build()
 
-    data class Plan(val id: Int, val name: String, val days: Int, val price: String, val currency: String)
-    data class Channel(val id: Int, val name: String, val accountNumber: String, val accountName: String, val instructions: String)
+    data class Plan(val id: Int, val name: String, val days: Int, val price: String, val currency: String, val priceSlsh: Long)
+    data class Channel(val id: Int, val name: String, val company: String, val accountNumber: String, val accountName: String,
+                       val payCode: String, val payCurrency: String, val instructions: String)
+    data class Settings(val slshRate: Double, val graceDays: Int, val reminderDaysBefore: Int, val reminderTime: String, val supportPhone: String)
     data class Payment(val planName: String, val amount: String, val currency: String, val channel: String,
                        val reference: String, val status: String, val note: String, val createdAt: String)
     data class Billing(val status: String, val expiresAt: String, val plans: List<Plan>,
-                       val channels: List<Channel>, val payments: List<Payment>)
+                       val channels: List<Channel>, val payments: List<Payment>, val settings: Settings, val phone: String)
 
     private suspend fun post(prefs: SecurePrefs, path: String, body: JSONObject): JSONObject = withContext(Dispatchers.IO) {
         val token = prefs.licenseJwt ?: throw IOException("Not signed in")
@@ -54,24 +56,34 @@ object BillingApi {
         return Billing(
             status = lic.optString("status"),
             expiresAt = lic.optString("expires_at").takeUnless { it == "null" }.orEmpty(),
-            plans = list("plans") { Plan(it.optInt("id"), it.optString("name"), it.optInt("days"), it.optString("price"), it.optString("currency")) },
+            plans = list("plans") {
+                Plan(it.optInt("id"), it.optString("name"), it.optInt("days"), it.optString("price"),
+                    it.optString("currency"), it.optLong("price_slsh"))
+            },
             channels = list("channels") {
-                Channel(it.optInt("id"), it.optString("name"), it.optString("account_number"),
-                    it.optString("account_name").takeUnless { s -> s == "null" }.orEmpty(),
-                    it.optString("instructions").takeUnless { s -> s == "null" }.orEmpty())
+                fun str(k: String) = it.optString(k).takeUnless { s -> s == "null" }.orEmpty()
+                Channel(it.optInt("id"), str("name"), str("company"), str("account_number"), str("account_name"),
+                    str("pay_code"), str("pay_currency").ifBlank { "USD" }, str("instructions"))
             },
             payments = list("payments") {
                 Payment(it.optString("plan"), it.optString("amount"), it.optString("currency"),
                     it.optString("channel"), it.optString("reference"), it.optString("status"),
                     it.optString("note").takeUnless { s -> s == "null" }.orEmpty(), it.optString("created_at"))
             },
+            settings = (j.optJSONObject("settings") ?: JSONObject()).let {
+                Settings(it.optDouble("slsh_rate", 0.0), it.optInt("grace_days"), it.optInt("reminder_days_before", 5),
+                    it.optString("reminder_time", "09:00"), it.optString("support_phone").takeUnless { s -> s == "null" }.orEmpty())
+            },
+            phone = j.optString("phone").takeUnless { it == "null" }.orEmpty(),
         )
     }
 
+    /** [reference] / [payerPhone] blank = paid from this account's own phone (admin matches by phone + amount). */
     suspend fun submitPayment(prefs: SecurePrefs, planId: Int, channelId: Int, reference: String, payerPhone: String) {
-        post(prefs, "billing/payments", JSONObject()
-            .put("plan_id", planId).put("channel_id", channelId)
-            .put("reference", reference).put("payer_phone", payerPhone))
+        val body = JSONObject().put("plan_id", planId).put("channel_id", channelId)
+        if (reference.isNotBlank()) body.put("reference", reference)
+        if (payerPhone.isNotBlank()) body.put("payer_phone", payerPhone)
+        post(prefs, "billing/payments", body)
     }
 
     /** @return token + public key for [SecurePrefs.setLicenseFromServerJwt]. */

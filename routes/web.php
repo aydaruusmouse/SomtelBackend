@@ -56,6 +56,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
         Route::post('/billing/payments/{payment}/approve', [BillingController::class, 'approve'])->name('billing.approve');
         Route::post('/billing/payments/{payment}/reject', [BillingController::class, 'reject'])->name('billing.reject');
+        Route::post('/billing/settings', [BillingController::class, 'saveSettings'])->name('billing.settings.save');
         Route::post('/billing/plans', [BillingController::class, 'savePlan'])->name('billing.plans.save');
         Route::post('/billing/plans/{plan}/delete', [BillingController::class, 'deletePlan'])->name('billing.plans.delete');
         Route::post('/billing/channels', [BillingController::class, 'saveChannel'])->name('billing.channels.save');
