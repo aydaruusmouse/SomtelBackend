@@ -63,7 +63,7 @@
             <p class="hint" style="margin:0;">
                 Max devices: {{ $license->max_activations }}
                 · Activations used: {{ $license->activations_count }}
-                · Expires: {{ $license->expires_at?->format('Y-m-d') ?? 'Never' }}
+                · Expires: {{ $license->expires_at?->copy()->timezone(config('licensing.portal_timezone'))->format('Y-m-d H:i:s') ?? 'Never' }}
                 · Remaining: {{ $license->remainingDaysLabel() }}
                 @if($license->revoked_at)
                     · Revoked at {{ $license->revoked_at->format('Y-m-d H:i') }}
@@ -97,7 +97,7 @@
                     @csrf
                     <div class="field" style="max-width:16rem;margin-bottom:0.75rem;">
                         <label for="expires_at_{{ $license->id }}">New expiry <span style="font-weight:400;color:var(--text-secondary);">(optional)</span></label>
-                        <input id="expires_at_{{ $license->id }}" type="date" name="expires_at" min="{{ now()->format('Y-m-d') }}" value="{{ old('expires_at') }}">
+                        <input id="expires_at_{{ $license->id }}" type="datetime-local" step="1" name="expires_at" min="{{ now(config('licensing.portal_timezone'))->format('Y-m-d\TH:i:s') }}" value="{{ old('expires_at') }}">
                         <p class="hint">Leave empty to extend 30 days from today. Customer keeps the same license key.</p>
                     </div>
                     <button type="submit" class="btn btn--primary">Reactivate license</button>
@@ -107,8 +107,8 @@
                     @csrf
                     <div class="field" style="max-width:16rem;margin-bottom:0.75rem;">
                         <label for="extend_at_{{ $license->id }}">Change expiry</label>
-                        <input id="extend_at_{{ $license->id }}" type="date" name="expires_at" required
-                            min="{{ now()->addDay()->format('Y-m-d') }}" value="{{ old('expires_at', $license->expires_at?->format('Y-m-d')) }}">
+                        <input id="extend_at_{{ $license->id }}" type="datetime-local" step="1" name="expires_at" required
+                            min="{{ now(config('licensing.portal_timezone'))->format('Y-m-d\TH:i:s') }}" value="{{ old('expires_at', $license->expires_at?->copy()->timezone(config('licensing.portal_timezone'))->format('Y-m-d\TH:i:s')) }}">
                         <p class="hint">The customer stays signed in; the app shows the new date within minutes.</p>
                         @error('expires_at')<p class="error">{{ $message }}</p>@enderror
                     </div>

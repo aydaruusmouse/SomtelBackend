@@ -10,6 +10,9 @@ return [
     'key_salt' => env('LICENSE_KEY_SALT', ''),
 
     /** Free days for an account that signs in with no license yet (0 = none; the admin can grant a trial). */
+    /** Time zone the portal shows and reads license end times in (server stores UTC). */
+    'portal_timezone' => env('PORTAL_TIMEZONE', 'Africa/Mogadishu'),
+
     'trial_days' => (int) env('LICENSE_TRIAL_DAYS', 0),
 
     'jwt' => [

@@ -118,11 +118,15 @@ class CustomerController extends Controller
         }
 
         $data = $request->validate([
-            'expires_at' => ['required', 'date', 'after:today'],
+            'expires_at' => ['required', 'date'],
         ]);
-        $license->update(['expires_at' => new \DateTimeImmutable($data['expires_at'])]);
+        $end = self::portalTime($data['expires_at']);
+        if ($end->isPast()) {
+            return back()->withErrors(['expires_at' => 'Pick a time in the future.']);
+        }
+        $license->update(['expires_at' => $end]);
 
-        return back()->with('status', 'Expiry changed to '.$license->expires_at->format('Y-m-d').'. The phone shows it within a few minutes once it is online.');
+        return back()->with('status', 'Expiry changed to '.$end->copy()->timezone(config('licensing.portal_timezone'))->format('Y-m-d H:i:s').'. The phone shows it within a few minutes once it is online.');
     }
 
     public function activateLicense(Request $request, License $license): RedirectResponse
@@ -132,14 +136,14 @@ class CustomerController extends Controller
         }
 
         $data = $request->validate([
-            'expires_at' => ['nullable', 'date', 'after_or_equal:today'],
+            'expires_at' => ['nullable', 'date'],
         ]);
 
         $updates = ['revoked_at' => null];
 
         if ($license->isExpired() || isset($data['expires_at'])) {
             $updates['expires_at'] = isset($data['expires_at'])
-                ? new \DateTimeImmutable($data['expires_at'])
+                ? self::portalTime($data['expires_at'])
                 : now()->addDays(30);
         }
 
@@ -155,6 +159,12 @@ class CustomerController extends Controller
         $license->addDays((int) $data['days']);
 
         return back()->with('status', 'Added '.$data['days'].' day(s). License now ends '.$license->expires_at->format('Y-m-d').'.');
+    }
+
+    /** Date/time typed on the portal (portal time zone) → UTC for storage. */
+    private static function portalTime(string $value): \Illuminate\Support\Carbon
+    {
+        return \Illuminate\Support\Carbon::parse($value, config('licensing.portal_timezone'))->utc();
     }
 
     public function resetLicenseActivations(License $license): RedirectResponse
