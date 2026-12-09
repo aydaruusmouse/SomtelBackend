@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:centerColor="@color/sarif_hero_grad_center"
+                android:endColor="@color/sarif_hero_grad_end"
+                android:startColor="@color/sarif_hero_grad_start"
+                android:type="linear" />
+            <corners
+                android:bottomLeftRadius="36dp"
+                android:bottomRightRadius="36dp" />
+        </shape>
+    </item>
+    <item
+        android:width="280dp"
+        android:height="280dp"
+        android:gravity="top|end"
+        android:right="-120dp"
+        android:top="-120dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/sarif_hero_glow" />
+        </shape>
+    </item>
+    <item
+        android:width="200dp"
+        android:height="200dp"
+        android:gravity="bottom|start"
+        android:bottom="-80dp"
+        android:left="-90dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/sarif_hero_glow_violet" />
+        </shape>
+    </item>
+</layer-list>

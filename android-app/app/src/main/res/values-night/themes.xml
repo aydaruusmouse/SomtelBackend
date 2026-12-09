@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SarifAuto" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/sarif_primary</item>
+        <item name="colorOnPrimary">@color/sarif_on_primary</item>
+        <item name="colorPrimaryContainer">@color/sarif_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/sarif_on_primary_container</item>
+        <item name="colorSecondary">@color/sarif_accent</item>
+        <item name="colorOnSecondary">@color/sarif_on_primary</item>
+        <item name="android:statusBarColor">@color/sarif_hero_grad_start</item>
+        <item name="android:navigationBarColor">@color/sarif_nav_bar_bg</item>
+        <item name="android:windowBackground">@drawable/bg_app_gradient</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="colorSurface">@color/sarif_surface</item>
+        <item name="colorOnSurface">@color/sarif_on_surface</item>
+        <item name="colorSurfaceContainer">@color/sarif_surface</item>
+        <item name="colorSurfaceContainerLow">@color/sarif_surface</item>
+        <item name="colorOutlineVariant">@color/sarif_outline_soft</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Sarif.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Sarif.TitleMedium</item>
+        <item name="bottomNavigationStyle">@style/Widget.Sarif.BottomNav</item>
+    </style>
+</resources>

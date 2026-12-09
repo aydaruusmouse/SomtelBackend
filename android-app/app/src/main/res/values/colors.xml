@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nasiye App — light: cool off-white + cyan brand -->
+    <color name="sarif_canvas_top">#F3F6FB</color>
+    <color name="sarif_canvas_bottom">#EDF2F8</color>
+    <color name="sarif_background">#F1F5FA</color>
+    <color name="sarif_surface">#FFFFFF</color>
+    <color name="sarif_nav_surface">#FFFFFF</color>
+
+    <color name="sarif_primary">#00B7D4</color>
+    <color name="sarif_primary_dark">#0891B2</color>
+    <color name="sarif_purple">#7C6CFF</color>
+    <color name="sarif_purple_dark">#6355E0</color>
+    <color name="sarif_orange">#FF8E53</color>
+    <color name="sarif_orange_dark">#E87A42</color>
+
+    <color name="sarif_on_primary">#FFFFFF</color>
+    <color name="sarif_primary_container">#E6F8FC</color>
+    <color name="sarif_on_primary_container">#0B3A45</color>
+    <color name="sarif_accent">#FF8E53</color>
+    <color name="sarif_accent_soft">#FFF1E9</color>
+
+    <!-- Home / Account headers — soft light blue (previous app look) -->
+    <color name="sarif_header_bg">#0B2540</color>
+    <color name="sarif_header_on">#FFFFFF</color>
+    <color name="sarif_header_on_muted">#B9CCDD</color>
+    <color name="sarif_header_divider">#33FFFFFF</color>
+    <color name="sarif_header_icon_bg">#1FFFFFFF</color>
+    <color name="sarif_header_chip_ok_bg">#E3F7EC</color>
+    <color name="sarif_header_chip_ok_stroke">#B7E0C8</color>
+    <color name="sarif_header_chip_warn_bg">#FFF1E9</color>
+    <color name="sarif_header_chip_warn_stroke">#F5DCCB</color>
+    <color name="sarif_nav_bar_bg">#FFFFFF</color>
+    <color name="sarif_nav_icon_selected">#00B7D4</color>
+    <color name="sarif_nav_icon_unselected">#7B8A99</color>
+
+    <color name="sarif_action_blue_bg">#E6F8FC</color>
+    <color name="sarif_action_blue_stroke">#C5EAF2</color>
+    <color name="sarif_action_blue_ink">@color/sarif_report_count_accent</color>
+    <color name="sarif_action_violet_bg">#EEEBFF</color>
+    <color name="sarif_action_violet_stroke">#D9D4F5</color>
+    <color name="sarif_action_violet_ink">@color/sarif_purple</color>
+    <color name="sarif_action_warm_bg">#FFF1E9</color>
+    <color name="sarif_action_warm_stroke">#F5DCCB</color>
+    <color name="sarif_action_warm_ink">@color/sarif_report_last_accent</color>
+
+    <color name="sarif_dark_card">#0B1821</color>
+    <color name="sarif_dark_card_end">#12202C</color>
+    <color name="sarif_on_dark">#FFFFFF</color>
+    <color name="sarif_on_dark_muted">#A2A9AF</color>
+
+    <color name="sarif_on_surface">#0B1821</color>
+    <color name="sarif_on_surface_muted">#5C6770</color>
+    <color name="sarif_outline_soft">#D5DEE6</color>
+    <color name="sarif_card_stroke">#E3E9F0</color>
+    <color name="sarif_dashboard_stroke">#E3E9F0</color>
+    <color name="sarif_status_divider">#E3E9F0</color>
+    <color name="sarif_icon_tile_bg">#E8EEF5</color>
+    <color name="sarif_success">#22A06B</color>
+    <color name="sarif_success_container">#E8F5EE</color>
+    <color name="sarif_error">#E85D4C</color>
+    <color name="sarif_error_container">#FDECEA</color>
+    <color name="sarif_license_remaining">#D32F2F</color>
+
+    <color name="sarif_report_card_stroke">#D5DEE6</color>
+    <color name="sarif_report_total_bg">@android:color/transparent</color>
+    <color name="sarif_report_total_accent">#0F7A4D</color>
+    <color name="sarif_report_total_label">#5C6770</color>
+    <color name="sarif_report_count_bg">@android:color/transparent</color>
+    <color name="sarif_report_count_accent">#00B7D4</color>
+    <color name="sarif_report_count_label">#5C6770</color>
+    <color name="sarif_report_last_bg">@android:color/transparent</color>
+    <color name="sarif_report_last_accent">#E87A42</color>
+    <color name="sarif_report_last_label">#5C6770</color>
+    <color name="sarif_report_succeeded_accent">#22A06B</color>
+    <color name="sarif_report_succeeded_label">#5C6770</color>
+    <color name="sarif_report_bounced_accent">#E8A23D</color>
+    <color name="sarif_report_bounced_label">#5C6770</color>
+    <color name="sarif_report_failed_accent">#E85D4C</color>
+    <color name="sarif_report_failed_label">#5C6770</color>
+
+    <color name="sarif_hero_top">#0A1A2F</color>
+    <color name="sarif_hero_bottom">#0E4A63</color>
+    <color name="sarif_card_decor_blue">#1AC9E6</color>
+    <color name="sarif_card_decor_purple">#7C6CFF</color>
+
+    <color name="sarif_elevation_soft">#1A000000</color>
+
+    <color name="md_theme_primary">@color/sarif_primary</color>
+    <color name="md_theme_primary_container">@color/sarif_primary_container</color>
+    <color name="hero_on_gradient">@color/sarif_on_dark</color>
+    <color name="hero_button_surface">#163042</color>
+    <color name="hero_button_ripple">#40FFFFFF</color>
+
+    <!-- Redesign: hero + balance gradients, glass, tinted metric tiles -->
+    <color name="sarif_hero_grad_start">#0A1A2F</color>
+    <color name="sarif_hero_grad_center">#0C3550</color>
+    <color name="sarif_hero_grad_end">#0E5C74</color>
+    <color name="sarif_hero_glow">#2200D4F0</color>
+    <color name="sarif_hero_glow_violet">#267C6CFF</color>
+    <color name="sarif_balance_grad_start">#0891B2</color>
+    <color name="sarif_balance_grad_end">#5B4BE0</color>
+    <color name="sarif_on_card_muted">#D9FFFFFF</color>
+    <color name="sarif_on_card_divider">#40FFFFFF</color>
+    <color name="sarif_card_bubble">#1AFFFFFF</color>
+    <color name="sarif_card_shadow">#665B4BE0</color>
+    <color name="sarif_tile_green_bg">#EAF7F0</color>
+    <color name="sarif_tile_cyan_bg">#E6F7FB</color>
+    <color name="sarif_tile_orange_bg">#FFF2EA</color>
+    <color name="sarif_tile_amber_bg">#FFF6E5</color>
+    <color name="sarif_tile_red_bg">#FDEDEB</color>
+    <color name="sarif_nav_indicator">#E0F6FB</color>
+</resources>

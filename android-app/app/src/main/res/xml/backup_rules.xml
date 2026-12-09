@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only include what we want; anything not listed (e.g. sarif_secure) is not backed up. -->
+<full-backup-content>
+    <include domain="sharedpref" path="sarif_usage_stats.xml" />
+</full-backup-content>

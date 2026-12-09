@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Muted grey-blue moon (light mode) -->
+    <path
+        android:fillColor="#6E7B92"
+        android:pathData="M12,3c-4.97,0 -9,4.03 -9,9s4.03,9 9,9c0.83,0 1.62,-0.13 2.37,-0.36 -2.73,-1.37 -4.62,-4.2 -4.62,-7.64 0,-3.44 1.89,-6.27 4.62,-7.64C13.62,3.13 12.83,3 12,3z" />
+</vector>

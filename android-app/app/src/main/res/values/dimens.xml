@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Side inset so cards don’t sit flush to screen edges -->
+    <!-- Applied on activity fragment hosts so width is always inset (fixes full-bleed cards). -->
+    <!-- Inset on fragment hosts: grey background visible left/right (and login/license). -->
+    <dimen name="sarif_horizontal_inset">24dp</dimen>
+    <dimen name="sarif_horizontal_inset_neg">-24dp</dimen>
+    <dimen name="sarif_card_grid_gutter">12dp</dimen>
+    <dimen name="sarif_section_title_margin_top">28dp</dimen>
+    <dimen name="sarif_status_cards_margin_top">16dp</dimen>
+    <dimen name="sarif_status_cards_margin_bottom">24dp</dimen>
+    <dimen name="sarif_section_card_gap">14dp</dimen>
+    <dimen name="sarif_screen_title_size">22sp</dimen>
+    <!-- Home scroll: grey background peeks past first/last white blocks -->
+    <dimen name="sarif_home_scroll_padding_top">12dp</dimen>
+    <dimen name="sarif_home_scroll_padding_bottom">28dp</dimen>
+    <dimen name="sarif_card_stroke_width">1dp</dimen>
+    <!-- Quick report: room for million-scale totals -->
+    <dimen name="dashboard_report_row_min_height">92dp</dimen>
+    <dimen name="dashboard_report_value_max_size">18sp</dimen>
+    <dimen name="dashboard_report_value_height">28dp</dimen>
+    <dimen name="dashboard_report_value_min_size">9sp</dimen>
+    <dimen name="dashboard_action_tile_min_height">96dp</dimen>
+    <!-- Home hero: header bottom padding / matching negative overlap for the balance card -->
+    <dimen name="dashboard_hero_overlap_padding">64dp</dimen>
+    <dimen name="dashboard_hero_overlap_neg">-44dp</dimen>
+</resources>

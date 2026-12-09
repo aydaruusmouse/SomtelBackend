@@ -1,0 +1,842 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent"
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:paddingTop="0dp"
+    android:paddingBottom="4dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Hero header (gradient); the balance card overlaps its bottom edge -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_home_header"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/sarif_horizontal_inset"
+            android:paddingTop="16dp"
+            android:paddingEnd="@dimen/sarif_horizontal_inset"
+            android:paddingBottom="@dimen/dashboard_hero_overlap_padding">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="@drawable/bg_theme_toggle">
+
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/app_name"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_nasiye_mark" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/textGreeting"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/dashboard_greeting"
+                        android:textColor="@color/sarif_header_on_muted"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/textWelcome"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:text="@string/dashboard_welcome_back"
+                        android:textColor="@color/sarif_header_on"
+                        android:textSize="21sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/buttonThemeToggle"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_theme_toggle"
+                    android:contentDescription="@string/label_theme_toggle_cd"
+                    android:padding="11dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_theme_moon"
+                    app:tint="@color/sarif_accent" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/dashboard_hero_overlap_neg"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/sarif_horizontal_inset"
+            android:paddingEnd="@dimen/sarif_horizontal_inset">
+
+        <!-- Last balance + Monitor mode -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:outlineAmbientShadowColor="@color/sarif_card_shadow"
+            android:outlineSpotShadowColor="@color/sarif_card_shadow"
+            app:cardBackgroundColor="@color/sarif_balance_grad_end"
+            app:cardElevation="10dp"
+            app:rippleColor="@color/hero_button_ripple"
+            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Sarif.Dashboard.Tile"
+            app:strokeWidth="0dp"
+            tools:targetApi="p">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_balance_card"
+                android:gravity="center_vertical"
+                android:minHeight="112dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="20dp"
+                android:paddingVertical="16dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.3"
+                    android:orientation="vertical"
+                    android:paddingEnd="12dp">
+
+                    <TextView
+                        android:id="@+id/textBalanceLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/dashboard_balance_label"
+                        android:textColor="@color/sarif_on_card_muted"
+                        android:textSize="12sp"
+                        tools:text="Last balance (2 min ago)" />
+
+                    <TextView
+                        android:id="@+id/textMetricBalance"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:text="@string/dashboard_balance_amount_placeholder"
+                        android:textColor="@color/sarif_on_dark"
+                        android:textSize="30sp"
+                        android:textStyle="bold"
+                        tools:text="$0.73" />
+
+                    <TextView
+                        android:id="@+id/textMetricMonitor"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_monitor_chip"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="3dp"
+                        android:text="@string/dashboard_status_idle"
+                        android:textColor="@color/sarif_on_dark"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        tools:text="Monitor: stopped" />
+
+                    <ProgressBar
+                        android:id="@+id/progressMetricBalance"
+                        style="@style/Widget.Sarif.Progress.Metric"
+                        android:layout_width="match_parent"
+                        android:layout_height="4dp"
+                        android:layout_marginTop="8dp"
+                        android:max="100"
+                        android:progress="40"
+                        android:visibility="gone"
+                        tools:visibility="gone" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginVertical="6dp"
+                    android:background="@color/sarif_on_card_divider" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:gravity="center_vertical"
+                    android:orientation="vertical"
+                    android:paddingStart="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/dashboard_metric_cycle"
+                        android:textColor="@color/sarif_on_card_muted"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/textMetricCycle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:textColor="@color/sarif_on_dark"
+                        android:textSize="17sp"
+                        android:textStyle="bold"
+                        tools:text="SMS Mode" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Quick report + Quick actions + System status -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_dashboard_section"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="4dp"
+                    android:layout_height="16dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_section_dot" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/dashboard_section_transfers"
+                    android:textAppearance="@style/TextAppearance.Sarif.SectionLabel" />
+
+                <TextView
+                    android:id="@+id/textReportMonth"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_status_pill"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:minHeight="32dp"
+                    android:contentDescription="@string/dashboard_report_pick_title"
+                    android:gravity="center"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="3dp"
+                    android:textColor="@color/sarif_on_surface_muted"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    tools:text="August" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:layout_weight="1"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="3dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_metric_tile_green"
+                android:gravity="center"
+                android:minHeight="@dimen/dashboard_report_row_min_height"
+                android:orientation="vertical"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="10dp">
+
+                <View
+                    android:layout_width="18dp"
+                    android:layout_height="4dp"
+                    android:layout_marginBottom="8dp"
+                    android:background="@drawable/bg_report_accent_total" />
+
+                <TextView
+                    style="@style/Widget.Sarif.ReportMetricLabel"
+                    android:text="@string/dashboard_metric_transfer_total"
+                    android:textAllCaps="false"
+                    android:textColor="@color/sarif_report_total_label" />
+
+                <TextView
+                    android:id="@+id/textMetricTransferTotal"
+                    style="@style/Widget.Sarif.ReportMetricValue"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/dashboard_balance_amount_placeholder"
+                    android:textColor="@color/sarif_report_total_accent"
+                    tools:text="$1,234,567.89" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="3dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_metric_tile_cyan"
+                android:gravity="center"
+                android:minHeight="@dimen/dashboard_report_row_min_height"
+                android:orientation="vertical"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="10dp">
+
+                <View
+                    android:layout_width="18dp"
+                    android:layout_height="4dp"
+                    android:layout_marginBottom="8dp"
+                    android:background="@drawable/bg_report_accent_count" />
+
+                <TextView
+                    style="@style/Widget.Sarif.ReportMetricLabel"
+                    android:text="@string/dashboard_metric_transfer_count"
+                    android:textAllCaps="false"
+                    android:textColor="@color/sarif_report_count_label" />
+
+                <TextView
+                    android:id="@+id/textMetricTransferCount"
+                    style="@style/Widget.Sarif.ReportMetricValue"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/sarif_report_count_accent"
+                    tools:text="12" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/bg_metric_tile_orange"
+                android:gravity="center"
+                android:minHeight="@dimen/dashboard_report_row_min_height"
+                android:orientation="vertical"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="10dp">
+
+                <View
+                    android:layout_width="18dp"
+                    android:layout_height="4dp"
+                    android:layout_marginBottom="8dp"
+                    android:background="@drawable/bg_report_accent_last" />
+
+                <TextView
+                    style="@style/Widget.Sarif.ReportMetricLabel"
+                    android:text="@string/dashboard_metric_transfer_last"
+                    android:textAllCaps="false"
+                    android:textColor="@color/sarif_report_last_label" />
+
+                <TextView
+                    android:id="@+id/textMetricTransferLast"
+                    style="@style/Widget.Sarif.ReportMetricValue"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/sarif_report_last_accent"
+                    tools:text="$1.50" />
+            </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="3dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_metric_tile_green"
+                android:gravity="center"
+                android:minHeight="@dimen/dashboard_report_row_min_height"
+                android:orientation="vertical"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="10dp">
+
+                <View
+                    android:layout_width="18dp"
+                    android:layout_height="4dp"
+                    android:layout_marginBottom="8dp"
+                    android:background="@drawable/bg_report_accent_succeeded" />
+
+                <TextView
+                    style="@style/Widget.Sarif.ReportMetricLabel"
+                    android:text="@string/dashboard_metric_transfer_succeeded"
+                    android:textAllCaps="false"
+                    android:textColor="@color/sarif_report_succeeded_label" />
+
+                <TextView
+                    android:id="@+id/textMetricTransferSucceededPct"
+                    style="@style/Widget.Sarif.ReportMetricValue"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/sarif_report_succeeded_accent"
+                    tools:text="92%" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bg_metric_tile_amber"
+                android:gravity="center"
+                android:minHeight="@dimen/dashboard_report_row_min_height"
+                android:orientation="vertical"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="10dp">
+
+                <View
+                    android:layout_width="18dp"
+                    android:layout_height="4dp"
+                    android:layout_marginBottom="8dp"
+                    android:background="@drawable/bg_report_accent_bounced" />
+
+                <TextView
+                    style="@style/Widget.Sarif.ReportMetricLabel"
+                    android:text="@string/dashboard_metric_transfer_bounced"
+                    android:textAllCaps="false"
+                    android:textColor="@color/sarif_report_bounced_label" />
+
+                <TextView
+                    android:id="@+id/textMetricTransferBouncedPct"
+                    style="@style/Widget.Sarif.ReportMetricValue"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/sarif_report_bounced_accent"
+                    tools:text="5%" />
+            </LinearLayout>
+
+            <!-- Failed tile hidden: failed tries are in Activity, not in the percentages. -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:visibility="gone"
+                android:background="@drawable/bg_metric_tile_red"
+                android:gravity="center"
+                android:minHeight="@dimen/dashboard_report_row_min_height"
+                android:orientation="vertical"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="10dp">
+
+                <View
+                    android:layout_width="18dp"
+                    android:layout_height="4dp"
+                    android:layout_marginBottom="8dp"
+                    android:background="@drawable/bg_report_accent_failed" />
+
+                <TextView
+                    style="@style/Widget.Sarif.ReportMetricLabel"
+                    android:text="@string/dashboard_metric_transfer_failed"
+                    android:textAllCaps="false"
+                    android:textColor="@color/sarif_report_failed_label" />
+
+                <TextView
+                    android:id="@+id/textMetricTransferFailedPct"
+                    style="@style/Widget.Sarif.ReportMetricValue"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/sarif_report_failed_accent"
+                    tools:text="3%" />
+            </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_metric_tile_cyan"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="12dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/textMetricSpeedLabel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/dashboard_metric_speed"
+                        android:textColor="@color/sarif_report_count_label"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/textMetricSpeedDetail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textColor="@color/sarif_report_count_label"
+                        android:textSize="12sp"
+                        tools:text="3 transfers · fastest 18s" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/textMetricSpeed"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:maxLines="1"
+                    android:textColor="@color/sarif_report_count_accent"
+                    android:textSize="22sp"
+                    android:textStyle="bold"
+                    tools:text="24s" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="12dp"
+                android:background="@color/sarif_status_divider" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="4dp"
+                    android:layout_height="16dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_section_dot" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/dashboard_quick_actions"
+                    android:textAppearance="@style/TextAppearance.Sarif.SectionLabel" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardActionMonitor"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="10dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="@color/sarif_surface"
+                app:cardElevation="0dp"
+                app:rippleColor="@color/sarif_primary_container"
+                app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Sarif.Action.Tile"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_action_tile_purple"
+                    android:gravity="center"
+                    android:minHeight="@dimen/dashboard_action_tile_min_height"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="14dp">
+
+                    <FrameLayout
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_action_icon_purple">
+
+                        <ImageView
+                            android:id="@+id/iconActionMonitor"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_action_play"
+                            app:tint="@color/sarif_action_violet_ink" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:id="@+id/textActionMonitor"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:ellipsize="end"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:text="@string/dashboard_action_monitor_play"
+                        android:textColor="@color/sarif_on_surface"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardActionSettings"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="10dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="@color/sarif_surface"
+                app:cardElevation="0dp"
+                app:rippleColor="@color/sarif_primary_container"
+                app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Sarif.Action.Tile"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_action_tile_blue"
+                    android:gravity="center"
+                    android:minHeight="@dimen/dashboard_action_tile_min_height"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="14dp">
+
+                    <FrameLayout
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_action_icon_blue">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_action_tune"
+                            app:tint="@color/sarif_action_blue_ink" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:ellipsize="end"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:text="@string/dashboard_action_settings"
+                        android:textColor="@color/sarif_on_surface"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardActionLog"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="@color/sarif_surface"
+                app:cardElevation="0dp"
+                app:rippleColor="@color/sarif_primary_container"
+                app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Sarif.Action.Tile"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_action_tile_orange"
+                    android:gravity="center"
+                    android:minHeight="@dimen/dashboard_action_tile_min_height"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="14dp">
+
+                    <FrameLayout
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_action_icon_orange">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_action_list"
+                            app:tint="@color/sarif_action_warm_ink" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:ellipsize="end"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:text="@string/dashboard_action_log"
+                        android:textColor="@color/sarif_on_surface"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="12dp"
+                android:background="@color/sarif_status_divider" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="4dp"
+                    android:layout_height="16dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_section_dot" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/dashboard_section_status"
+                    android:textAppearance="@style/TextAppearance.Sarif.SectionLabel" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_status_pill"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="10dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:text="@string/dashboard_metric_license"
+                        android:textColor="@color/sarif_on_surface_muted"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/textMetricLicense"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:autoSizeMaxTextSize="15sp"
+                        android:autoSizeMinTextSize="9sp"
+                        android:autoSizeTextType="uniform"
+                        android:gravity="center"
+                        android:maxLines="2"
+                        android:textColor="@color/sarif_success"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        tools:text="Active" />
+
+                    <ProgressBar
+                        android:id="@+id/progressMetricLicense"
+                        style="@style/Widget.Sarif.Progress.MetricAccent"
+                        android:layout_width="match_parent"
+                        android:layout_height="3dp"
+                        android:layout_marginTop="6dp"
+                        android:max="100"
+                        android:progress="100"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_status_pill"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="10dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:text="@string/dashboard_metric_license_left"
+                        android:textColor="@color/sarif_on_surface_muted"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/textMetricLicenseExpires"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:autoSizeMaxTextSize="15sp"
+                        android:autoSizeMinTextSize="9sp"
+                        android:autoSizeTextType="uniform"
+                        android:gravity="center"
+                        android:maxLines="2"
+                        android:textColor="@color/sarif_license_remaining"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        tools:text="17 days 21 hours" />
+                </LinearLayout>
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/progressMetricMonitor"
+            style="@style/Widget.Sarif.Progress.MetricAccent"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_marginTop="2dp"
+            android:max="100"
+            android:progress="32"
+            android:visibility="gone"
+            tools:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

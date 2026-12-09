@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hero header: deep navy → teal gradient, rounded bottom, soft glow orbs. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:centerColor="@color/sarif_hero_grad_center"
+                android:endColor="@color/sarif_hero_grad_end"
+                android:startColor="@color/sarif_hero_grad_start"
+                android:type="linear" />
+            <corners
+                android:bottomLeftRadius="32dp"
+                android:bottomRightRadius="32dp" />
+        </shape>
+    </item>
+    <item
+        android:width="220dp"
+        android:height="220dp"
+        android:gravity="top|end"
+        android:right="-90dp"
+        android:top="-110dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/sarif_hero_glow" />
+        </shape>
+    </item>
+    <item
+        android:width="160dp"
+        android:height="160dp"
+        android:gravity="bottom|start"
+        android:bottom="-60dp"
+        android:left="-70dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/sarif_hero_glow_violet" />
+        </shape>
+    </item>
+</layer-list>
