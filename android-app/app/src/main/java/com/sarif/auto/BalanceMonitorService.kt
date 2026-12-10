@@ -1531,7 +1531,17 @@ class BalanceMonitorService : Service() {
         if (flowDeposit != null && tixraac?.trim()?.uppercase()?.startsWith("EE") == true) {
             Log.w(TAG, "handleSmsDepositBody: money OUT tix=$tixraac amount=$received — record bounced, no transfer")
             markSmsTixraacSeen(tixraac)
-            UsageStatsStore(applicationContext).recordTransferBounced()
+            cancelQueuedTransferForBounce(received)
+            // B: a transfer that just failed "insufficient" for this same money already counted the bounce.
+            val recentFail = lastInsufficientAmount
+            val alreadyCounted = recentFail != null && recentFail.compareTo(received) == 0 &&
+                System.currentTimeMillis() - lastInsufficientAtMs < BOUNCE_PAIR_WINDOW_MS
+            if (alreadyCounted) {
+                lastInsufficientAmount = null
+                Log.i(TAG, "handleSmsDepositBody: bounce already counted by the failed transfer — not counted twice")
+            } else {
+                UsageStatsStore(applicationContext).recordTransferBounced()
+            }
             scope.launch { com.sarif.auto.domain.UssdStateObserver.emitTransferStatsChanged() }
             logTransferActivity(
                 transferred = false,
@@ -1904,6 +1914,7 @@ class BalanceMonitorService : Service() {
                         }
                         val attempt = liveItem.attempts
                         val amountToSend = liveItem.amount
+                        smsInFlightAmount = amountToSend
                         Log.i(
                             TAG,
                             "smsTransferWorker: attempt=$attempt amount=$amountToSend " +
@@ -2029,6 +2040,8 @@ class BalanceMonitorService : Service() {
                             "smsTransferWorker: insufficient funds for amount=${liveItem.amount} — drop (no more retries)"
                         )
                         dropSmsQueueItem(liveItem, reason = "insufficient funds")
+                        // C: Somtel says the money is not there — read the real balance for Last balance.
+                        quickBalanceCheck(prefs, prefs.subscriptionId)
                         postNotificationUpdate(
                             getString(
                                 R.string.notify_status_sms_insufficient,
@@ -2092,6 +2105,53 @@ class BalanceMonitorService : Service() {
                 }
             }
         }
+    }
+
+    @Volatile private var smsInFlightAmount: BigDecimal? = null
+    @Volatile private var lastEeBounceAmount: BigDecimal? = null
+    @Volatile private var lastEeBounceAtMs = 0L
+    @Volatile private var lastInsufficientAmount: BigDecimal? = null
+    @Volatile private var lastInsufficientAtMs = 0L
+
+    /**
+     * A: money-out (EE) SMS for [amount] — the deposit bounced back. A transfer for it still waiting in
+     * the queue would only fail "insufficient", so remove it (or take the amount off a merged one).
+     * If the transfer is already being dialed it can't be stopped; remember the bounce so it is not
+     * counted twice (B).
+     */
+    private fun cancelQueuedTransferForBounce(amount: BigDecimal) {
+        lastEeBounceAmount = amount
+        lastEeBounceAtMs = System.currentTimeMillis()
+        synchronized(smsPendingLock) {
+            val inFlight = ussdSessionMutex.isLocked && smsInFlightAmount != null
+            // Newest first; skip the head while it is being dialed.
+            val items = smsPendingQueue.toMutableList()
+            for (i in items.indices.reversed()) {
+                if (i == 0 && inFlight) continue
+                val item = items[i]
+                if (item.attempts != 0) continue
+                val changed = when {
+                    item.amount.compareTo(amount) == 0 -> {
+                        items.removeAt(i)
+                        Log.w(TAG, "bounce: removed queued transfer amount=$amount tixraac=${item.tixraacId}")
+                        true
+                    }
+                    item.amount > amount -> {
+                        items[i] = item.copy(amount = item.amount - amount)
+                        Log.w(TAG, "bounce: queued transfer ${item.amount} → ${item.amount - amount}")
+                        true
+                    }
+                    else -> false
+                }
+                if (changed) {
+                    smsPendingQueue.clear()
+                    smsPendingQueue.addAll(items)
+                    persistSmsPendingLocked()
+                    return
+                }
+            }
+        }
+        Log.i(TAG, "bounce: no waiting transfer for $amount (already dialing or none)")
     }
 
     /**
@@ -2449,7 +2509,18 @@ class BalanceMonitorService : Service() {
                     broadcastParsedBalance(reportedBal)
                     Log.i(TAG, "executeTransfer: insufficient — updated Last balance=$reportedBal")
                 }
-                UsageStatsStore(applicationContext).recordTransferBounced()
+                // B: the money-out (EE) SMS for this deposit already counted the bounce.
+                val ee = lastEeBounceAmount
+                if (ee != null && ee.compareTo(sendAmount) == 0 &&
+                    System.currentTimeMillis() - lastEeBounceAtMs < BOUNCE_PAIR_WINDOW_MS
+                ) {
+                    lastEeBounceAmount = null
+                    Log.i(TAG, "executeTransfer: insufficient after EE bounce — not counted twice")
+                } else {
+                    UsageStatsStore(applicationContext).recordTransferBounced()
+                    lastInsufficientAmount = sendAmount
+                    lastInsufficientAtMs = System.currentTimeMillis()
+                }
                 scope.launch {
                     com.sarif.auto.domain.UssdStateObserver.emitTransferStatsChanged()
                 }
@@ -2672,6 +2743,7 @@ class BalanceMonitorService : Service() {
     }
 
     companion object {
+        private const val BOUNCE_PAIR_WINDOW_MS = 120_000L
         /** Gap before the next send when the last screen still shows money (lets the USSD line clear). */
         private const val RESEND_SOON_MS = 4_000L
         /** Gap before sending the balance a success receipt showed (dialog close + carrier settle). */

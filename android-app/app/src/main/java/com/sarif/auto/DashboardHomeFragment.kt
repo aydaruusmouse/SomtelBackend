@@ -31,7 +31,7 @@ class DashboardHomeFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentDashboardHomeBinding.inflate(inflater, container, false)
-        return binding.root
+        return PullToRefresh.wrap(binding.root) { refreshMeta(); LicenseRefresher.refreshNowFromUi(requireContext()) }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -114,6 +114,8 @@ class DashboardHomeFragment : Fragment() {
 
     private fun setupThemeToggle() {
         refreshThemeToggleIcon()
+        binding.textProfileAvatar.text = ProfileSheet.initial(SecurePrefs(requireContext()))
+        binding.textProfileAvatar.setOnClickListener { (activity as? DashboardActivity)?.let { ProfileSheet.show(it, binding.textProfileAvatar) } }
         binding.buttonThemeToggle.setOnClickListener {
             ThemeHelper.toggleDarkLight(requireContext())
             activity?.recreate()
@@ -370,6 +372,16 @@ class DashboardHomeFragment : Fragment() {
             binding.btnLicenseRenew.setOnClickListener {
                 startActivity(android.content.Intent(ctx, LicenseActivity::class.java))
             }
+            // Expired: open the Renew page by itself once a day.
+            if (status.level == BillingStatus.Level.GRACE || status.level == BillingStatus.Level.STOPPED) {
+                val sp = ctx.getSharedPreferences("sarif_license_reminder", android.content.Context.MODE_PRIVATE)
+                val today = java.time.LocalDate.now().toString()
+                if (sp.getString("autoOpenDay", null) != today) {
+                    sp.edit().putString("autoOpenDay", today).apply()
+                    startActivity(android.content.Intent(ctx, LicenseActivity::class.java))
+                }
+            }
+            LicenseExpiryReminder.check(ctx)
         }
         // Keep the portal's reminder settings fresh (twice a day at most).
         if (BillingStatus.settingsAgeMs(ctx) > 12 * 60 * 60 * 1000L) {

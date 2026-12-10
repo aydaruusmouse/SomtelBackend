@@ -24,6 +24,7 @@ object LicenseExpiryReminder {
     private const val REQUEST_CODE = 2002
     private const val PREFS = "sarif_license_reminder"
     private const val K_LAST_DAY = "lastDay"
+    private const val K_LAST_LEVEL = "lastLevel"
 
     private fun reminderTime(context: Context): LocalTime =
         runCatching { LocalTime.parse(BillingStatus.reminderTime(context)) }.getOrDefault(LocalTime.of(9, 0))
@@ -43,19 +44,23 @@ object LicenseExpiryReminder {
         if (!SecurePrefs(app).isAccountSignedIn) return
         val status = BillingStatus.current(app, nowMs)
         if (status.level == BillingStatus.Level.OK) return
-        // Not before today's reminder time.
         val now = ZonedDateTime.now()
-        if (now.toLocalTime().isBefore(reminderTime(app))) return
         val today = now.toLocalDate().toString()
         val state = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        if (state.getString(K_LAST_DAY, null) == today) return
+        // A new state (ending soon -> expired -> stopped) is announced at once; the same state
+        // repeats once a day at the portal's reminder time.
+        val levelChanged = state.getString(K_LAST_LEVEL, null) != status.level.name
+        if (!levelChanged) {
+            if (now.toLocalTime().isBefore(reminderTime(app))) return
+            if (state.getString(K_LAST_DAY, null) == today) return
+        }
         val title = when (status.level) {
             BillingStatus.Level.SOON -> app.getString(R.string.renew_notify_title_soon)
             BillingStatus.Level.GRACE -> app.getString(R.string.renew_notify_title_grace)
             else -> app.getString(R.string.renew_notify_title_stopped)
         }
         if (post(app, title, status.text + " — " + app.getString(R.string.renew_notify_tap))) {
-            state.edit().putString(K_LAST_DAY, today).apply()
+            state.edit().putString(K_LAST_DAY, today).putString(K_LAST_LEVEL, status.level.name).apply()
         }
     }
 

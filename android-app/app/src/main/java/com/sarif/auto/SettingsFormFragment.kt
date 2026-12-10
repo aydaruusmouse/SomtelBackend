@@ -53,11 +53,12 @@ class SettingsFormFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentSettingsFormBinding.inflate(inflater, container, false)
-        return binding.root
+        return PullToRefresh.wrap(binding.root) { if (_binding != null) { loadFields(); refreshAccessibilityStatus() } }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        HeaderChrome.attach(this, view)
         prefs = SecurePrefs(requireContext())
         prefs.ensureBuiltInUssdTimingsOnly()
         prefs.ensureStableUssdTimingsV3()

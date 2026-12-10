@@ -68,8 +68,9 @@ class BillingController extends Controller
         if ($reference !== null && LicensePayment::query()->where('payment_channel_id', $channel->id)->where('reference', $reference)->exists()) {
             return response()->json(['message' => 'This transaction ID was already submitted.'], 422);
         }
-        if (LicensePayment::query()->where('license_id', $license->id)->where('status', LicensePayment::PENDING)->count() >= 3) {
-            return response()->json(['message' => 'You already have payments waiting for approval.'], 429);
+        // One payment waits for approval at a time (stops double taps creating duplicates).
+        if (LicensePayment::query()->where('license_id', $license->id)->where('status', LicensePayment::PENDING)->exists()) {
+            return response()->json(['message' => 'Your payment is already waiting for approval.'], 409);
         }
 
         $payment = LicensePayment::query()->create([

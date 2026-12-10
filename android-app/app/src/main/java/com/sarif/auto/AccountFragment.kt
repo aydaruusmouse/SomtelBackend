@@ -29,20 +29,14 @@ class AccountFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentAccountBinding.inflate(inflater, container, false)
-        return binding.root
+        return PullToRefresh.wrap(binding.root) { if (_binding != null) bindAccountInfo() }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.btnLogout.setOnClickListener {
-            (activity as? DashboardActivity)?.performLogout()
-        }
+        HeaderChrome.attach(this, view)
         binding.btnCheckUpdate.setOnClickListener {
             (activity as? DashboardActivity)?.let { AppUpdateUi.check(it, manual = true) }
-        }
-        binding.btnChangePassword.setOnClickListener { showChangePasswordDialog() }
-        binding.btnLicense.setOnClickListener {
-            startActivity(android.content.Intent(requireContext(), LicenseActivity::class.java))
         }
         bindLanguageButton()
         bindAccountInfo()
@@ -57,6 +51,7 @@ class AccountFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        HeaderChrome.refresh(view)
         if (_binding != null) {
             bindAccountInfo()
         }
@@ -116,6 +111,10 @@ class AccountFragment : Fragment() {
         } else {
             getString(R.string.value_license_key_unknown)
         }
+        val keyVisible = if (suffix.isNotEmpty()) View.VISIBLE else View.GONE
+        binding.textLicenseKeyHint.visibility = keyVisible
+        binding.labelLicenseKey.visibility = keyVisible
+        binding.dividerLicenseKey.visibility = keyVisible
 
         binding.textAppVersion.text = try {
             val ver = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -130,63 +129,6 @@ class AccountFragment : Fragment() {
             getString(R.string.account_app_version_line, ver ?: "—")
         } catch (_: Exception) {
             getString(R.string.account_app_version_line, "—")
-        }
-    }
-
-    /** Current + new password; saved on the server first, then as the local sign-in password. */
-    private fun showChangePasswordDialog() {
-        val form = DialogChangePasswordBinding.inflate(layoutInflater)
-        val dialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.change_password_dialog_title)
-            .setView(form.root)
-            .setPositiveButton(R.string.btn_save_password, null)
-            .setNegativeButton(android.R.string.cancel, null)
-            .create()
-        dialog.setOnShowListener {
-            // Set here (not in the builder) so a validation error keeps the dialog open.
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                submitPasswordChange(dialog, form)
-            }
-        }
-        dialog.show()
-    }
-
-    private fun submitPasswordChange(dialog: AlertDialog, form: DialogChangePasswordBinding) {
-        val current = form.inputCurrentPassword.text?.toString().orEmpty()
-        val newPass = form.inputNewPassword.text?.toString().orEmpty()
-        val confirm = form.inputConfirmNewPassword.text?.toString().orEmpty()
-        val message = when {
-            current.isEmpty() -> R.string.toast_auth_fill_fields
-            newPass.length < 6 -> R.string.toast_password_too_short
-            newPass != confirm -> R.string.toast_auth_password_mismatch
-            newPass == current -> R.string.toast_password_new_same
-            else -> null
-        }
-        if (message != null) {
-            Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
-            return
-        }
-        val prefs = SecurePrefs(requireContext())
-        val phone = prefs.registeredPhoneDigits
-        val save = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-        save.isEnabled = false
-        viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                AuthApi.changePassword(BuildConfig.LICENSE_API_BASE_URL, phone, current, newPass)
-                prefs.registerUser(phone, newPass)
-                Toast.makeText(requireContext(), R.string.toast_password_changed, Toast.LENGTH_SHORT).show()
-                dialog.dismiss()
-            } catch (e: Exception) {
-                val detail = e.message?.trim().orEmpty()
-                val text = if (detail == "Invalid credentials") {
-                    getString(R.string.toast_password_current_wrong)
-                } else {
-                    getString(R.string.toast_password_change_failed, UserErrors.message(requireContext(), e))
-                }
-                Toast.makeText(requireContext(), text, Toast.LENGTH_LONG).show()
-            } finally {
-                save.isEnabled = true
-            }
         }
     }
 

@@ -95,9 +95,9 @@
             @if(!$license->isUsable())
                 <form action="{{ route('portal.licenses.activate', $license) }}" method="post" style="margin-top:0.85rem;">
                     @csrf
-                    <div class="field" style="max-width:16rem;margin-bottom:0.75rem;">
-                        <label for="expires_at_{{ $license->id }}">New expiry <span style="font-weight:400;color:var(--text-secondary);">(optional)</span></label>
-                        <input id="expires_at_{{ $license->id }}" type="datetime-local" step="1" name="expires_at" min="{{ now(config('licensing.portal_timezone'))->format('Y-m-d\TH:i:s') }}" value="{{ old('expires_at') }}">
+                    <div class="field" style="margin-bottom:0.75rem;">
+                        <label>New expiry <span style="font-weight:400;color:var(--text-secondary);">(optional)</span></label>
+                        @include('portal.partials.expiry-picker', ['pid' => 'r'.$license->id, 'value' => old('expires_at'), 'required' => false])
                         <p class="hint">Leave empty to extend 30 days from today. Customer keeps the same license key.</p>
                     </div>
                     <button type="submit" class="btn btn--primary">Reactivate license</button>
@@ -105,10 +105,13 @@
             @else
                 <form action="{{ route('portal.licenses.extend', $license) }}" method="post" style="margin-top:0.85rem;">
                     @csrf
-                    <div class="field" style="max-width:16rem;margin-bottom:0.75rem;">
-                        <label for="extend_at_{{ $license->id }}">Change expiry</label>
-                        <input id="extend_at_{{ $license->id }}" type="datetime-local" step="1" name="expires_at" required
-                            min="{{ now(config('licensing.portal_timezone'))->format('Y-m-d\TH:i:s') }}" value="{{ old('expires_at', $license->expires_at?->copy()->timezone(config('licensing.portal_timezone'))->format('Y-m-d\TH:i:s')) }}">
+                    <div class="field" style="margin-bottom:0.75rem;">
+                        <label>Change expiry</label>
+                        @include('portal.partials.expiry-picker', [
+                            'pid' => 'e'.$license->id,
+                            'value' => old('expires_at', $license->expires_at?->copy()->timezone(config('licensing.portal_timezone'))->format('Y-m-d\TH:i:s')),
+                            'required' => true,
+                        ])
                         <p class="hint">The customer stays signed in; the app shows the new date within minutes.</p>
                         @error('expires_at')<p class="error">{{ $message }}</p>@enderror
                     </div>

@@ -36,6 +36,7 @@ class LicenseActivity : AppCompatActivity() {
     private var billing: BillingApi.Billing? = null
     private var selectedPlan: BillingApi.Plan? = null
     private var selectedChannel: BillingApi.Channel? = null
+    private var submitting = false
 
     private val navy = Color.parseColor("#0B1B3F")
     private val blue = Color.parseColor("#1E4FD8")
@@ -61,7 +62,10 @@ class LicenseActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(px(16), px(16), px(16), px(32))
         }
-        root.addView(ScrollView(this).apply { addView(body) }, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(PullToRefresh.wrap(ScrollView(this).apply { addView(body) }) {
+            LicenseRefresher.refreshNowFromUi(this)
+            render(); load()
+        }, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
         render()
         load()
@@ -181,17 +185,24 @@ class LicenseActivity : AppCompatActivity() {
             val amountText = if (plan.priceSlsh > 0) "SLSH ${money(plan.priceSlsh)} (≈ $${plan.price})" else "$${plan.price}"
             body.addView(text("Pay $amountText to the merchant: tap Pay, check the code, press call and enter your own PIN.", 13f, muted))
 
-            val myPhone = b.phone.ifBlank { prefs.registeredPhoneDigits }
+            // One payment at a time: while one waits for approval, "I paid" is locked.
+            val waiting = b.payments.any { it.status == "pending" }
             body.addView(MaterialButton(this).apply {
-                text = "✓ I paid from $myPhone — send for approval"
                 isAllCaps = false
-                setOnClickListener { submit(plan, selectedChannel ?: b.channels.first(), reference = "", phone = "") }
+                if (waiting || submitting) {
+                    text = "⏳ Payment sent — waiting for approval"
+                    isEnabled = false
+                } else {
+                    text = "✓ I paid — send for approval"
+                    setOnClickListener {
+                        if (submitting) return@setOnClickListener
+                        submitting = true
+                        isEnabled = false
+                        text = "Sending…"
+                        submit(plan, selectedChannel ?: b.channels.first())
+                    }
+                }
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(14) })
-            body.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                text = "I paid from another number"
-                isAllCaps = false
-                setOnClickListener { otherNumberDialog(plan, b) }
-            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(6) })
         }
 
         if (b.payments.isNotEmpty()) {
@@ -213,10 +224,6 @@ class LicenseActivity : AppCompatActivity() {
             }
         }
 
-        body.addView(text("Have a license key? Add it here", 14f, blue, center = true).apply {
-            setPadding(0, px(18), 0, px(6))
-            setOnClickListener { licenseKeyDialog() }
-        })
         if (b.settings.supportPhone.isNotBlank()) {
             body.addView(text("Need help? Contact support", 14f, blue, center = true).apply {
                 setPadding(0, px(6), 0, px(6))
@@ -262,14 +269,16 @@ class LicenseActivity : AppCompatActivity() {
         startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(code))))
     }
 
-    private fun submit(plan: BillingApi.Plan, c: BillingApi.Channel, reference: String, phone: String) {
+    private fun submit(plan: BillingApi.Plan, c: BillingApi.Channel) {
         lifecycleScope.launch {
             try {
-                BillingApi.submitPayment(prefs, plan.id, c.id, reference, phone)
+                BillingApi.submitPayment(prefs, plan.id, c.id, "", "")
                 toast("Sent. Your subscription is extended once the payment is approved.")
-                load()
             } catch (e: Exception) {
                 toast(e.message ?: "Failed")
+            } finally {
+                submitting = false
+                load()
             }
         }
     }
@@ -282,48 +291,6 @@ class LicenseActivity : AppCompatActivity() {
         val e = TextInputEditText(l.context).apply { inputType = type; maxLines = 1 }
         l.addView(e)
         return l to e
-    }
-
-    private fun otherNumberDialog(plan: BillingApi.Plan, b: BillingApi.Billing) {
-        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(20), px(4), px(20), 0) }
-        val (pl, phone) = input("Phone you paid from", InputType.TYPE_CLASS_PHONE)
-        val (rl, ref) = input("Transaction ID (e.g. EF261001.0938.A04515)", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS)
-        box.addView(pl); box.addView(rl)
-        MaterialAlertDialogBuilder(this)
-            .setTitle("I paid from another number")
-            .setView(box)
-            .setPositiveButton("Send") { _, _ ->
-                val p = phone.text?.toString().orEmpty().trim()
-                val r = ref.text?.toString().orEmpty().trim()
-                if (p.length < 6 || r.length < 3) { toast("Enter the phone and the transaction ID"); return@setPositiveButton }
-                submit(plan, selectedChannel ?: b.channels.first(), r, p)
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
-    }
-
-    private fun licenseKeyDialog() {
-        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(20), px(4), px(20), 0) }
-        val (kl, key) = input("License key (SARIF-XXXX-…)", InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS)
-        box.addView(kl)
-        MaterialAlertDialogBuilder(this)
-            .setTitle("Add license key")
-            .setView(box)
-            .setPositiveButton("Use key") { _, _ ->
-                val k = key.text?.toString().orEmpty().trim()
-                if (k.length < 4) { toast("Enter the license key"); return@setPositiveButton }
-                lifecycleScope.launch {
-                    try {
-                        val (token, pem) = BillingApi.switchKey(prefs, k)
-                        toast(if (prefs.setLicenseFromServerJwt(token, k, pem)) "License key added" else "Could not verify the new license")
-                    } catch (e: Exception) {
-                        toast(e.message ?: "Failed")
-                    }
-                    render(); load()
-                }
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
     }
 
     private fun load() {

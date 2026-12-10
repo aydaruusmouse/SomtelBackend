@@ -30,7 +30,13 @@ class BillingController extends Controller
             'pendingCount' => LicensePayment::query()->where('status', LicensePayment::PENDING)->count(),
             'plans' => LicensePlan::query()->orderBy('sort')->orderBy('days')->get(),
             'channels' => PaymentChannel::query()->orderBy('sort')->orderBy('id')->get(),
-            'settings' => BillingSetting::current(),
+            'settings' => $settings = BillingSetting::current(),
+            'approvedMonth' => LicensePayment::query()->where('status', LicensePayment::APPROVED)
+                ->where('decided_at', '>=', now()->startOfMonth())->get(['amount', 'currency']),
+            'expiring' => \App\Models\License::query()->with('appAccount')
+                ->whereNotNull('expires_at')
+                ->whereBetween('expires_at', [now()->subDays($settings->grace_days), now()->addDays(max(7, $settings->reminder_days_before))])
+                ->orderBy('expires_at')->limit(12)->get(),
         ]);
     }
 

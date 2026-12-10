@@ -179,6 +179,10 @@ class DashboardActivity : AppCompatActivity() {
         binding.bottomNav.selectedItemId = R.id.nav_settings
     }
 
+    fun openAccountTab() {
+        binding.bottomNav.selectedItemId = R.id.nav_account
+    }
+
     fun openActivityTab() {
         binding.bottomNav.selectedItemId = R.id.nav_activity
     }
@@ -218,6 +222,7 @@ class DashboardActivity : AppCompatActivity() {
                 }
             }
         }
+        listOf(logFragment, settingsFragment, accountFragment).forEach { HeaderChrome.refresh(it.view) }
     }
 
     fun performLogout() {

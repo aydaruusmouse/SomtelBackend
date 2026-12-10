@@ -24,11 +24,12 @@ class UssdLogFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentUssdLogBinding.inflate(inflater, container, false)
-        return binding.root
+        return PullToRefresh.wrap(binding.root) { refreshList() }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        HeaderChrome.attach(this, view)
         binding.recyclerServed.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerServed.adapter = adapter
         binding.editSearch.addTextChangedListener(object : TextWatcher {
@@ -41,6 +42,7 @@ class UssdLogFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        HeaderChrome.refresh(view)
         refreshList()
     }
 

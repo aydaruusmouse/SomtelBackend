@@ -85,6 +85,21 @@
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_theme_moon"
                     app:tint="@color/sarif_accent" />
+
+                <TextView
+                    android:id="@+id/textProfileAvatar"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_avatar_circle"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Profile"
+                    android:gravity="center"
+                    android:text="?"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <!-- License warning: expiring soon / expired (grace) / stopped — Renew opens the payment page -->
@@ -251,7 +266,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="6dp"
             android:layout_weight="1"
             android:background="@drawable/bg_dashboard_section"
             android:orientation="vertical"
@@ -553,8 +568,8 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="12dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="4dp"
                 android:background="@color/sarif_status_divider" />
 
             <LinearLayout
@@ -745,8 +760,8 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="12dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="4dp"
                 android:background="@color/sarif_status_divider" />
 
             <LinearLayout
