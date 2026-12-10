@@ -88,10 +88,10 @@ return [
                     // Dollar {AMOUNT}. Somali and English wordings, Shilling-first and Dollar-first.
                     'sender' => 'eDahab-USD, eDahab-SHL',
                     'format' => implode(chr(10), [
-                        'Waxaad lacag dhan {ANY} Shilling oo u dhiganta {AMOUNT} Dollar u sarriftay {ANY}. Hadhaagaaga waa : {BALANCE} Shilling',
-                        'Waxaad lacag dhan {AMOUNT} Dollar oo u dhiganta {ANY} Shilling u sarriftay {ANY}. Hadhaagaaga waa : {BALANCE} Dollar',
-                        'You have exchanged {ANY} Shilling equal to {AMOUNT} Dollar to {ANY} balance is : {BALANCE} Shilling',
-                        'You have exchanged {AMOUNT} Dollar equal to {ANY} Shilling to {ANY} balance is : {BALANCE} Dollar',
+                        'Tix: EF{ANY}Waxaad lacag dhan {ANY} Shilling oo u dhiganta {AMOUNT} Dollar u sarriftay {ANY}. Hadhaagaaga waa : {BALANCE} Shilling',
+                        'Tix: EF{ANY}Waxaad lacag dhan {AMOUNT} Dollar oo u dhiganta {ANY} Shilling u sarriftay {ANY}. Hadhaagaaga waa : {BALANCE} Dollar',
+                        'Txn Id: EF{ANY}You have exchanged {ANY} Shilling equal to {AMOUNT} Dollar to {ANY} balance is : {BALANCE} Shilling',
+                        'Txn Id: EF{ANY}You have exchanged {AMOUNT} Dollar equal to {ANY} Shilling to {ANY} balance is : {BALANCE} Dollar',
                     ]),
                     'currency' => 'USD',
                 ],
