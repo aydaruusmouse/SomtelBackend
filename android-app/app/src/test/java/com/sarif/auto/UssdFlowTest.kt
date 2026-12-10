@@ -156,9 +156,11 @@ class UssdFlowTest {
         val usd = "Tix: EE261208.0023.99964077.Waxaad lacag dhan 9.6 Dollar oo u dhiganta 105,120 Shilling u sarriftay DAHAB FRUITS  (657070295) . Hadhaagaaga waa : 9.87 Dollar. Tar: 08-12-2026 00:23 AM [eDahab Service-Dollar]  La soo dag App-ka DahabPlus https://onelink.to/dahabpluss"
         val shl = "Tix: EF261208.1644.99922886.Waxaad lacag dhan 547,500 Shilling oo u dhiganta 50 Dollar u sarriftay Deeqa Cabdi ismaaciil (654446845) . Hadhaagaaga waa : 439,387.7 Shilling. Tar: 08-12-2026 16:44 PM [eDahab Service-Shilling]. La soo dag App-ka DahabPlus https://onelink.to/dahabpluss"
 
-        val d1 = flow.depositFrom(usd, "eDahab-USD")!!
+        // EE… = money taken from us, never a deposit; only EF… triggers.
+        assertNull(flow.depositFrom(usd, "eDahab-USD"))
+        val d1 = flow.depositFrom(usd.replace("EE261208", "EF261208"), "eDahab-USD")!!
         assertEquals(BigDecimal("9.60"), d1.receivedAmount)
-        assertEquals("EE261208.0023.99964077", d1.tixraacId)
+        assertEquals("EF261208.0023.99964077", d1.tixraacId)
         // Dollar wallet stated on the SMS is read (deposit: wallet 9.87 >= amount 9.60).
         assertEquals(BigDecimal("9.87"), d1.balanceAfter)
         assertEquals("657070295", d1.counterparty)
@@ -171,7 +173,7 @@ class UssdFlowTest {
 
         // eDahab sometimes sends either wording from either sender: any of the flow's
         // own senders may use any of its formats. Unknown senders never trigger.
-        assertEquals(BigDecimal("9.60"), flow.depositFrom(usd, "eDahab-SHL")!!.receivedAmount)
+        assertEquals(BigDecimal("9.60"), flow.depositFrom(usd.replace("EE261208", "EF261208"), "eDahab-SHL")!!.receivedAmount)
         assertNull(flow.depositFrom(usd, "252634000111"))
         assertTrue(flow.isReceiptSender("edahab-usd"))
     }

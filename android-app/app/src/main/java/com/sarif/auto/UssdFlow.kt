@@ -205,12 +205,19 @@ data class UssdFlow(
         val (c, m) = matching(address, body).firstOrNull { it.first.isUsd } ?: return null
         val amount = c.amount(m) ?: return null
         val text = normalize(body!!).trim()
+        // Money in only: the transaction id must start with "EF" (EE… = taken from our balance).
+        val txn = TXN_ID.find(text)?.groupValues?.get(1)
+        // Telesom 898/222 ids are numeric (no prefix) and stay allowed.
+        if (txn == null || (txn.first().isLetter() && !txn.startsWith("EF", ignoreCase = true))) {
+            android.util.Log.i("SarifSms", "flow deposit ignored: txn=${txn ?: "none"} (not EF)")
+            return null
+        }
         return SmsDepositParser.ParsedDeposit(
             receivedAmount = amount.setScale(2, java.math.RoundingMode.DOWN),
             // Only a balance stated in dollars ("Hadhaagaaga waa : 0.25 Dollar") is the dollar
             // wallet; a shilling balance on the same kind of SMS is never used.
             balanceAfter = FlowSmsBits.dollarBalanceIn(text),
-            tixraacId = TXN_ID.find(text)?.groupValues?.get(1),
+            tixraacId = txn,
             raw = text,
             counterparty = FlowSmsBits.counterpartyIn(text),
         )
