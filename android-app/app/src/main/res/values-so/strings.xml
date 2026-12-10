@@ -10,7 +10,7 @@
     <string name="notify_channel_desc">Wuxuu socodsiiyaa hubinta USSD ee gadaal-shaqeeya</string>
     <string name="notify_title">Ilaalinta haraaga way shaqaynaysaa</string>
     <string name="notify_text">Wareegga USSD ayaa socda</string>
-    <string name="notify_text_sms_listener">Waxaa la sugayaa SMS-ka lacag dhigashada (898)… Ha damin ilaalinta.</string>
+    <string name="notify_text_sms_listener">Waxaa la sugayaa SMS-ka lacag dhigashada… Ha damin ilaalinta.</string>
     <string name="notify_text_sms_startup_balance">Habka SMS — haraaga hal mar ayaa la hubinayaa, kadibna waxaa la sugayaa 898…</string>
     <string name="notify_text_sms_no_permission">Ogolaanshaha SMS ma jiro — ogolow SMS oo dib u bilow.</string>
     <string name="notify_status_sms_trigger">Lacag dhigasho SMS %1$s — xawilaadda ayaa bilaabanaysa…</string>

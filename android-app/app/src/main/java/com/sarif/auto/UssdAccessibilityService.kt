@@ -501,7 +501,14 @@ class UssdAccessibilityService : AccessibilityService() {
     private fun tryEarlyFinishFromEventText(text: String): Boolean {
         val w = earlyWatch ?: return false
         if (w.gen != postInjectGen || w.settleScheduled) return false
-        if (!looksLikeInputPrompt(text) || !isEarlyFinishable(w, text)) return false
+        val receipt = !w.wasMenuOnly && looksLikeEventReceipt(text)
+        if ((!looksLikeInputPrompt(text) && !receipt) || !isEarlyFinishable(w, text)) return false
+        if (receipt) {
+            Log.d(TAG, "USSD AX: early finish (event receipt) after ${SystemClock.elapsedRealtime() - w.startedAt}ms preview=${text.take(120)}")
+            armedInjectWasConfirmation = false
+            finishPostInject(text)
+            return true
+        }
         Log.d(
             TAG,
             "USSD AX: early finish (event) after ${SystemClock.elapsedRealtime() - w.startedAt}ms " +
@@ -511,6 +518,13 @@ class UssdAccessibilityService : AccessibilityService() {
         finishPostInject(text)
         injectPreArmedNext(text)
         return true
+    }
+
+    /** Transfer receipt in the phone dialog's own event (e.g. "… ayaad u Dirtay … Tix:…"). */
+    private fun looksLikeEventReceipt(text: String): Boolean {
+        val t = text.lowercase()
+        return (t.contains("tix:") || t.contains("tixraac")) &&
+            (t.contains("u dirtay") || t.contains("ayaad u") || t.contains("hadhaag"))
     }
 
     /** Type the send chain's next input right now, on the prompt we just saw. */
@@ -1277,6 +1291,7 @@ class UssdAccessibilityService : AccessibilityService() {
     }
 
     companion object {
+
         private const val TAG = "SarifAuto"
         private const val EARLY_WATCH_MAX_MS = 4_000L
         private const val EARLY_MIN_GAP_MS = 50L
@@ -1563,6 +1578,10 @@ class UssdAccessibilityService : AccessibilityService() {
          * Proactive inject passes — Transsion/OEMs often deliver sparse events; kicks avoid 5–10s waits
          * before typing menu “1”.
          */
+        private val armedPollGen = AtomicInteger(0)
+        private const val ARMED_POLL_MS = 50L
+        private const val ARMED_POLL_MAX_MS = 15_000L
+
         fun scheduleArmedInjectKicks() {
             val s = instance ?: return
             val ut = UssdPinBridge.ussdTimings
@@ -1578,6 +1597,19 @@ class UssdAccessibilityService : AccessibilityService() {
             for (d in ut.axInjectKickDelaysMs) {
                 s.mainHandler.postDelayed({ runTry() }, d)
             }
+            // OEMs (Samsung) often send no event when the USSD field appears — check every 50 ms
+            // while a step is armed so it is typed the moment its screen is up.
+            val gen = armedPollGen.incrementAndGet()
+            val started = SystemClock.elapsedRealtime()
+            lateinit var poll: Runnable
+            poll = Runnable {
+                if (gen != armedPollGen.get()) return@Runnable
+                if (UssdPinBridge.armedPin == null && UssdPinBridge.armedMenuKey == null) return@Runnable
+                if (SystemClock.elapsedRealtime() - started > ARMED_POLL_MAX_MS) return@Runnable
+                runTry()
+                s.mainHandler.postDelayed(poll, ARMED_POLL_MS)
+            }
+            s.mainHandler.postDelayed(poll, ARMED_POLL_MS)
         }
 
         /**

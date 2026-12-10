@@ -50,6 +50,11 @@ val licenseApiBaseUrl =
                 "http://10.0.2.2:$licenseApiPort"
         }
 
+// APK serial number (apk-serial.properties): versionName "1.<serial>", versionCode grows with it.
+val apkSerial = Properties().apply {
+    val f = file("apk-serial.properties"); if (f.exists()) f.inputStream().use { load(it) }
+}.getProperty("serial", "3").trim().toInt()
+
 android {
     namespace = "com.sarif.auto"
     compileSdk = 34
@@ -58,8 +63,8 @@ android {
         applicationId = "com.sarif.auto"
         minSdk = 26
         targetSdk = 34
-        versionCode = 26
-        versionName = "1.4.12"
+        versionCode = 100 + apkSerial
+        versionName = "1.$apkSerial"
         buildConfigField("String", "LICENSE_API_BASE_URL", "\"$licenseApiBaseUrl\"")
         // Must match Laravel JWT issuer: typically APP_URL in license-server/.env (include port), e.g. http://127.0.0.1:8001
         buildConfigField("String", "LICENSE_JWT_ISS", "\"$licenseJwtIss\"")

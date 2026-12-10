@@ -446,7 +446,7 @@ object UssdFlowSync {
 /** Dollar wallet + counterparty phone read from a flow trigger SMS (eDahab exchange messages). */
 internal object FlowSmsBits {
     private val DOLLAR_BALANCE = Regex(
-        """(?i)hadhaag\w*\s+waa\s*:?\s*\$?\s*([\d,]+(?:\.\d+)?)\s*(?:dollar|usd|\$)"""
+        """(?i)(?:hadhaag\w*\s+waa|balance(?:\s+is)?)\s*:?\s*\$?\s*([\d,]+(?:\.\d+)?)\s*(?:dollar|usd|\$)"""
     )
     private val COUNTERPARTY = Regex("""\((\d{6,15})\)""")
 

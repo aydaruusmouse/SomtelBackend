@@ -84,15 +84,15 @@ object UssdTimingKeys {
         Def("ussd_t_ax_fast_xfer_menu_capture_second_ms", R.string.ussd_timing_ax_fast_xfer_menu_second, 85L, 0L),
         Def("ussd_t_ax_fast_xfer_after_pin_first_ms", R.string.ussd_timing_ax_fast_xfer_after_pin_first, 150L, 0L),
         Def("ussd_t_ax_fast_xfer_after_pin_second_ms", R.string.ussd_timing_ax_fast_xfer_after_pin_second, 180L, 0L),
-        Def("ussd_t_ax_implausible_slow_base_ms", R.string.ussd_timing_ax_implausible_slow_base, 120L, 0L),
-        Def("ussd_t_ax_implausible_slow_step_ms", R.string.ussd_timing_ax_implausible_slow_step, 70L, 0L),
+        Def("ussd_t_ax_implausible_slow_base_ms", R.string.ussd_timing_ax_implausible_slow_base, 60L, 0L),
+        Def("ussd_t_ax_implausible_slow_step_ms", R.string.ussd_timing_ax_implausible_slow_step, 40L, 0L),
         Def("ussd_t_ax_implausible_slow_cap_ms", R.string.ussd_timing_ax_implausible_slow_cap, 500L, 0L),
         Def("ussd_t_ax_implausible_fast_cap_ms", R.string.ussd_timing_ax_implausible_fast_cap, 350L, 0L),
         Def("ussd_t_ax_menu_max_capture_attempts_fast", R.string.ussd_timing_ax_menu_max_attempts_fast, 5L, 1L, isIntCount = true),
         Def("ussd_t_ax_menu_max_capture_attempts_slow", R.string.ussd_timing_ax_menu_max_attempts_slow, 4L, 1L, isIntCount = true),
         // —— Early finish (continue as soon as the next USSD screen shows) ——
         Def("ussd_t_ax_early_settle_ms", R.string.ussd_timing_ax_early_settle, 60L, 0L),
-        Def("ussd_t_ax_early_poll_ms", R.string.ussd_timing_ax_early_poll, 80L, 0L),
+        Def("ussd_t_ax_early_poll_ms", R.string.ussd_timing_ax_early_poll, 50L, 0L),
     )
 
     const val KEY_AX_INJECT_KICK_DELAYS_MS = "ussd_t_ax_inject_kick_delays_csv"

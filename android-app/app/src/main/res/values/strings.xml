@@ -5,7 +5,7 @@
     <string name="notify_channel_desc">Runs USSD checks in the foreground</string>
     <string name="notify_title">Balance monitor active</string>
     <string name="notify_text">Sequential USSD loop running</string>
-    <string name="notify_text_sms_listener">Listening for deposit SMS (898)… Keep monitor running.</string>
+    <string name="notify_text_sms_listener">Listening for deposit SMS… Keep monitor running.</string>
     <string name="notify_text_sms_startup_balance">SMS mode — checking balance once, then listening for 898…</string>
     <string name="notify_text_sms_no_permission">SMS permission missing — grant SMS and start again.</string>
     <string name="notify_status_sms_trigger">SMS deposit %1$s — starting transfer…</string>

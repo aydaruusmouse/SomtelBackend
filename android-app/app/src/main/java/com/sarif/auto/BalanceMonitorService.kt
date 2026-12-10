@@ -1846,7 +1846,8 @@ class BalanceMonitorService : Service() {
         smsTransferJob = scope.launch(Dispatchers.Default) {
             UssdPinBridge.applyRuntimeUssdTimings(prefs)
             if (prefs.mayRunAutomation) {
-                UsageStatsStore(applicationContext).recordDayActive()
+                // Off the dial path — the transfer must not wait on stats storage.
+                scope.launch(Dispatchers.IO) { UsageStatsStore(applicationContext).recordDayActive() }
             }
             val minTransfer = smsMinTransfer()
             while (isActive) {
@@ -1932,11 +1933,14 @@ class BalanceMonitorService : Service() {
                         UssdPinBridge.abortReadUssdTextCapture()
                         val cleanupStart = android.os.SystemClock.elapsedRealtime()
                         val hadOverlay = UssdAccessibilityService.hasLingeringOverlay(applicationContext)
-                        UssdAccessibilityService.recoverStaleUssdSession(
-                            applicationContext,
-                            backPresses = 2,
-                            gapMs = 200L,
-                        )
+                        // Nothing on screen → dial at once; only clean up a dialog that is really there.
+                        if (hadOverlay) {
+                            UssdAccessibilityService.recoverStaleUssdSession(
+                                applicationContext,
+                                backPresses = 2,
+                                gapMs = 200L,
+                            )
+                        }
                         Log.d(
                             TAG,
                             "smsTransferWorker: pre-dial cleanup took " +
@@ -2697,7 +2701,10 @@ class BalanceMonitorService : Service() {
             ) {
                 Log.d(TAG, "executeTransfer: clear transfer receipt / final USSD without closing app")
                 UssdAccessibilityService.dismissReceiptGently(applicationContext)
-                delay(ut.dismissAfterSkipTransferMs)
+                // Receipt already closed (Cancel tapped) → no settle; the next transfer may dial now.
+                if (UssdAccessibilityService.hasLingeringOverlay(applicationContext)) {
+                    delay(ut.dismissAfterSkipTransferMs)
+                }
             }
         }
     }
@@ -2797,7 +2804,7 @@ class BalanceMonitorService : Service() {
         /** Remember processed `Tixraac` ids so the same SMS is not re-queued from inbox. */
         private const val SMS_TIXRAAC_SEEN_MS = 24 * 60 * 60 * 1000L
         /** Trigger the transfer as soon as the balance is captured; still lets a same-tick split SMS sum first. */
-        private const val SMS_SUM_COALESCE_MS = 60L
+        private const val SMS_SUM_COALESCE_MS = 0L
         /** After this many failures, wait ~2 minutes between retries so the modem can recover. */
         private const val SMS_RETRY_SOFT_CAP = 5
         /** Retries for attaching SMS broadcast / inbox listeners after first balance. */
