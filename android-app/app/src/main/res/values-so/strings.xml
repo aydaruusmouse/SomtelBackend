@@ -5,7 +5,7 @@
   Advanced USSD timing labels (ussd_timing_*) are not shown in the app and stay English.
 -->
 <resources>
-    <string name="app_name">Nasiye App</string>
+    <string name="app_name">Duliye App</string>
     <string name="notify_channel_name">Ilaalinta haraaga</string>
     <string name="notify_channel_desc">Wuxuu socodsiiyaa hubinta USSD ee gadaal-shaqeeya</string>
     <string name="notify_title">Ilaalinta haraaga way shaqaynaysaa</string>
@@ -43,18 +43,18 @@
     <string name="btn_open_app_settings">Fur habaynta app-ka</string>
     <string name="btn_open_accessibility_settings">Fur Accessibility</string>
     <string name="accessibility_service_description">Wuxuu PIN-kaaga ku qoraa daaqadda USSD ee shirkadda marka taleefanku si toos ah u diri waayo.</string>
-    <string name="toast_enable_accessibility">Ka shid Nasiye App qaybta Downloaded apps ee Accessibility.</string>
+    <string name="toast_enable_accessibility">Ka shid Duliye App qaybta Downloaded apps ee Accessibility.</string>
     <string name="toast_restricted_settings_required">App aan Play Store ka imaan: fur App settings → ⋮ → Allow restricted settings, kadib shid Accessibility.</string>
-    <string name="toast_accessibility_enabled">Accessibility waa loo shiday Nasiye App.</string>
+    <string name="toast_accessibility_enabled">Accessibility waa loo shiday Duliye App.</string>
     <string name="btn_battery_unrestricted">Batariga: Aan xaddidnayn</string>
     <string name="dialog_trigger_denial_title">Tallaabo 1 — Kicinta (hal mar oo kaliya)</string>
-    <string name="dialog_trigger_denial_body">Nasiye App waxaad ka rakibtay link ama fayl (ma aha Google Play). Android wuxuu xannibaa Accessibility ilaa aad dhammaystirto 3 tallaabo.\n\nTallaabo 1 — hal mar kici diidmada:\n1. Taabo Fur Accessibility hoose\n2. Downloaded apps → Nasiye App → shid\n3. Waxaad arki doontaa "App was denied access" — taabo OK ama Dismiss\n4. Riix Back si aad halkan ugu soo laabato Tallaabo 2\n\nTani waa lagama maarmaan APK-yada laga keeno Google Drive, WhatsApp ama USB. Cillad ma aha.</string>
+    <string name="dialog_trigger_denial_body">Duliye App waxaad ka rakibtay link ama fayl (ma aha Google Play). Android wuxuu xannibaa Accessibility ilaa aad dhammaystirto 3 tallaabo.\n\nTallaabo 1 — hal mar kici diidmada:\n1. Taabo Fur Accessibility hoose\n2. Downloaded apps → Duliye App → shid\n3. Waxaad arki doontaa "App was denied access" — taabo OK ama Dismiss\n4. Riix Back si aad halkan ugu soo laabato Tallaabo 2\n\nTani waa lagama maarmaan APK-yada laga keeno Google Drive, WhatsApp ama USB. Cillad ma aha.</string>
     <string name="dialog_restricted_settings_title">Tallaabo 2 — Ogolow restricted settings</string>
-    <string name="dialog_restricted_settings_body">Waa inaad ku aragtaa \"Controlled by restricted setting\" hoosta Nasiye App ee Accessibility — taasi waxay ka dhigan tahay in Tallaabo 1 dhammaatay.\n\n1. Taabo Fur habaynta app-ka hoose\n2. Shaashadda App info ee Nasiye App, taabo ⋮ (saddexda dhibcood, kor midig)\n3. Taabo Allow restricted settings\n4. Gali PIN-ka taleefanka ama faraha\n5. Riix Back ku noqo Nasiye App — Tallaabo 3 si toos ah ayay u furmaysaa\n\nTecno / Infinix: Settings → Apps → Nasiye App → App info → ⋮ → Allow restricted settings. Haddii ⋮ uusan jirin, ku hay calaamadda Nasiye App → App info → ⋮.</string>
-    <string name="label_accessibility_restricted_hint">Ma aragtay \"Controlled by restricted setting\" hoosta Nasiye App? Taabo Tallaabo 2 hoose, ama taabo farriintan haddii aad horay u aragtay \"App was denied access\".</string>
+    <string name="dialog_restricted_settings_body">Waa inaad ku aragtaa \"Controlled by restricted setting\" hoosta Duliye App ee Accessibility — taasi waxay ka dhigan tahay in Tallaabo 1 dhammaatay.\n\n1. Taabo Fur habaynta app-ka hoose\n2. Shaashadda App info ee Duliye App, taabo ⋮ (saddexda dhibcood, kor midig)\n3. Taabo Allow restricted settings\n4. Gali PIN-ka taleefanka ama faraha\n5. Riix Back ku noqo Duliye App — Tallaabo 3 si toos ah ayay u furmaysaa\n\nTecno / Infinix: Settings → Apps → Duliye App → App info → ⋮ → Allow restricted settings. Haddii ⋮ uusan jirin, ku hay calaamadda Duliye App → App info → ⋮.</string>
+    <string name="label_accessibility_restricted_hint">Ma aragtay \"Controlled by restricted setting\" hoosta Duliye App? Taabo Tallaabo 2 hoose, ama taabo farriintan haddii aad horay u aragtay \"App was denied access\".</string>
     <string name="toast_denial_acknowledged">Tallaabo 1 waa dhammaatay. Hadda ogolow restricted settings (Tallaabo 2).</string>
-    <string name="dialog_enable_accessibility_title">Tallaabo 3 — Shid Nasiye App</string>
-    <string name="dialog_enable_accessibility_body">1. Taabo Fur Accessibility\n2. Downloaded apps → Nasiye App → shid\n3. Xaqiiji Allow shaashadda digniinta\n\nTaabo Batariga: Aan xaddidnayn si Android uusan app-ka u joojin marka uu gadaal shaqaynayo (Tecno/Hiber).</string>
+    <string name="dialog_enable_accessibility_title">Tallaabo 3 — Shid Duliye App</string>
+    <string name="dialog_enable_accessibility_body">1. Taabo Fur Accessibility\n2. Downloaded apps → Duliye App → shid\n3. Xaqiiji Allow shaashadda digniinta\n\nTaabo Batariga: Aan xaddidnayn si Android uusan app-ka u joojin marka uu gadaal shaqaynayo (Tecno/Hiber).</string>
     <string name="label_accessibility_status_off">Accessibility: DEMAN</string>
     <string name="label_accessibility_status_on">Accessibility: SHIDAN</string>
     <string name="hint_pin">PIN-ka adeegga</string>
@@ -202,7 +202,7 @@
     <string name="dashboard_section_status">Xaaladda nidaamka</string>
     <string name="splash_headline">Ilaali macaamil kasta oo sarrifka</string>
     <string name="splash_subtitle">Ka ilaali haraaga iyo xawilaadaha taleefankaaga, adigoo isticmaalaya fadhi ammaan ah oo liisan leh.</string>
-    <string name="login_hero_title">Gal Nasiye App</string>
+    <string name="login_hero_title">Gal Duliye App</string>
     <string name="nav_home">Hoyga</string>
     <string name="nav_activity">Dhaqdhaqaaq</string>
     <string name="nav_settings">Habaynta</string>
@@ -278,7 +278,7 @@
     <string name="label_mode_auto_ussd">USSD Toos ah</string>
     <string name="label_mode_sms_trigger">Kicinta SMS</string>
     <string name="settings_section_accessibility">USSD Accessibility</string>
-    <string name="settings_section_accessibility_sub">Shid tan, kadib ka shid Nasiye App qaybta Accessibility ee Android. Samsung, haddii adeeggu ku sii damo, ka dhig isticmaalka batariga app-kan mid aan xaddidnayn.</string>
+    <string name="settings_section_accessibility_sub">Shid tan, kadib ka shid Duliye App qaybta Accessibility ee Android. Samsung, haddii adeeggu ku sii damo, ka dhig isticmaalka batariga app-kan mid aan xaddidnayn.</string>
     <string name="settings_section_scripts">Qoraallada USSD</string>
     <string name="settings_section_scripts_sub">Kore: USSD haraag (*222# ama *800# + PIN + 1 haraaga). Hoose: lacag dirid / xawilaad bangi (*800# + PIN + 5,2,4,1… — hab gaar ah).</string>
     <string name="settings_section_bank_balance">Hubinta haraaga bangiga</string>
@@ -321,7 +321,7 @@
 
     <string name="login_title">Gal</string>
     <string name="login_subtitle">Isticmaal lambarka taleefanka iyo erayga sirta ah ee maamulahaagu ku siiyay (la mid ah portal-ka).</string>
-    <string name="login_subtitle_with_license">Gali lambarka taleefanka, erayga sirta ah iyo furaha liisanka ee maamulahaagu ku siiyay. Saddexdaba waa lagama maarmaan. Koodhka wakiilku waa ikhtiyaari.</string>
+    <string name="login_subtitle_with_license">Gali lambarka taleefanka iyo erayga sirta ah. Koodhka wakiilku waa ikhtiyaari.</string>
     <string name="register_title">Samee akoon</string>
     <string name="register_subtitle">Markii ugu horraysay oo kaliya: gali lambarka taleefanka iyo eray sir ah (ugu yaraan 6 xaraf). Waa inuu la mid noqdaa kan maamuluhu dhigay portal-ka.</string>
     <string name="hint_phone_login">Lambarka taleefanka</string>
@@ -390,11 +390,11 @@
         <item quantity="one">Liisanku wuxuu dhacayaa %d maalin kadib</item>
         <item quantity="other">Liisanku wuxuu dhacayaa %d maalmood kadib</item>
     </plurals>
-    <string name="license_expiry_text">Liisankaaga Nasiye wuxuu dhammaanayaa %1$s. Cusboonaysii ka hor si xawilaadaha tooska ahi u sii socdaan.</string>
+    <string name="license_expiry_text">Liisankaaga Duliye wuxuu dhammaanayaa %1$s. Cusboonaysii ka hor si xawilaadaha tooska ahi u sii socdaan.</string>
     <string name="license_expiry_title_expired">Liisanku wuu dhacay</string>
     <string name="license_revoked_title">Liisanka waa la joojiyay</string>
-    <string name="license_ended_text">Xawilaadaha tooska ah waa la joojiyay. La xiriir wakiilkaaga Nasiye, kadibna mar kale gal.</string>
-    <string name="license_expiry_text_expired">Liisankaaga Nasiye wuxuu dhammaaday %1$s. Xawilaadaha tooska ahi way joogsadeen ilaa aad cusboonaysiiso.</string>
+    <string name="license_ended_text">Xawilaadaha tooska ah waa la joojiyay. La xiriir wakiilkaaga Duliye, kadibna mar kale gal.</string>
+    <string name="license_expiry_text_expired">Liisankaaga Duliye wuxuu dhammaaday %1$s. Xawilaadaha tooska ahi way joogsadeen ilaa aad cusboonaysiiso.</string>
     <string name="dashboard_metric_speed">Celceliska SMS → la diray (maanta)</string>
     <string name="dashboard_metric_speed_detail">%1$d xawilaad · ugu dhaqsaha %2$s</string>
     <string name="dashboard_metric_speed_detail_none">Maanta weli xawilaad SMS ma jirto</string>
@@ -406,8 +406,8 @@
     <string name="update_up_to_date">Waxaad haysataa nooca ugu dambeeyay.</string>
     <string name="update_check_failed">Cusboonaysiinta lama hubin karo: %1$s</string>
     <string name="update_available_title">Cusboonaysiin ayaa diyaar ah — %1$s</string>
-    <string name="update_available_body">Nooc cusub oo Nasiye App ah ayaa diyaar ah.\n\n%1$s</string>
-    <string name="update_available_body_no_notes">Nooc cusub oo Nasiye App ah ayaa diyaar ah.</string>
+    <string name="update_available_body">Nooc cusub oo Duliye App ah ayaa diyaar ah.\n\n%1$s</string>
+    <string name="update_available_body_no_notes">Nooc cusub oo Duliye App ah ayaa diyaar ah.</string>
     <string name="update_btn_install">Hadda cusboonaysii</string>
     <string name="update_btn_later">Mar dambe</string>
     <string name="update_downloading">Cusboonaysiinta ayaa la soo dejinayaa… %1$d%%</string>
@@ -416,16 +416,16 @@
     <string name="update_failed">Cusboonaysiintu way fashilantay: %1$s</string>
     <string name="update_install_failed">Cusboonaysiinta lama rakibi karin: %1$s</string>
     <string name="update_need_permission_title">Ogolow cusboonaysiinta app-ka</string>
-    <string name="update_need_permission_body">Si uu isu cusboonaysiiyo, Nasiye App wuxuu u baahan yahay ogolaanshaha \"Install unknown apps\". Ka shid shaashadda xigta, riix Back, kadib mar kale taabo Hadda cusboonaysii. Tan hal mar oo kaliya ayaa loo baahan yahay.</string>
+    <string name="update_need_permission_body">Si uu isu cusboonaysiiyo, Duliye App wuxuu u baahan yahay ogolaanshaha \"Install unknown apps\". Ka shid shaashadda xigta, riix Back, kadib mar kale taabo Hadda cusboonaysii. Tan hal mar oo kaliya ayaa loo baahan yahay.</string>
     <string name="update_btn_open_settings">Fur habaynta</string>
 
     <!-- 1.4.7 -->
-    <string name="error_server_unreachable">Server-ka Nasiye lama gaari karo. Hubi internetka oo isku day mar kale.</string>
+    <string name="error_server_unreachable">Server-ka Duliye lama gaari karo. Hubi internetka oo isku day mar kale.</string>
     <string name="error_generic">Wax baa khaldamay. Fadlan isku day mar kale.</string>
     <string name="settings_locked_tap_to_unlock">Habaynta waa xiran tahay · taabo si aad u furto</string>
     <string name="settings_unlocked_tap_to_lock">Habaynta waa furan tahay · taabo si aad u kaydiso oo u xirto</string>
     <string name="settings_unlock_title">Fur habaynta</string>
-    <string name="settings_unlock_message">Gali erayga sirta ah ee Nasiye si aad u beddesho habaynta.</string>
+    <string name="settings_unlock_message">Gali erayga sirta ah ee Duliye si aad u beddesho habaynta.</string>
     <string name="settings_unlock_confirm">Ma furaysaa habaynta si aad u beddesho? Kaydintu mar kale ayay xiraysaa.</string>
     <string name="settings_unlock_password_hint">Erayga sirta ah</string>
     <string name="settings_unlock_button">Fur</string>
@@ -446,12 +446,12 @@
     <string name="dashboard_report_month_button">Bisha</string>
     <string name="activity_sent_to">Loo diray: %1$s</string>
     <string name="activity_to_bank">Bangiga (akoonkaaga)</string>
-    <string name="alert_channel_name">Nasiye shid / dami</string>
+    <string name="alert_channel_name">Duliye shid / dami</string>
     <string name="alert_channel_description">Cod marka xawilaadaha tooska ahi bilaabmaan ama joogsadaan, iyo dhibaatooyinka SIM-ka.</string>
-    <string name="alert_monitor_on_title">Nasiye waa SHIDAN YAHAY</string>
+    <string name="alert_monitor_on_title">Duliye waa SHIDAN YAHAY</string>
     <string name="alert_monitor_on_text">Xawilaadaha tooska ahi way socdaan.</string>
-    <string name="alert_monitor_off_title">Nasiye waa DEMAN YAHAY</string>
-    <string name="alert_monitor_off_text">Xawilaadaha tooska ahi way joogsadeen. Fur Nasiye oo riix Shid si aad dib ugu bilowdo.</string>
+    <string name="alert_monitor_off_title">Duliye waa DEMAN YAHAY</string>
+    <string name="alert_monitor_off_text">Xawilaadaha tooska ahi way joogsadeen. Fur Duliye oo riix Shid si aad dib ugu bilowdo.</string>
     <string name="alert_sim_title">SIM-ka lama heli karo</string>
     <string name="alert_sim_missing">SIM-ka lagu doortay Habaynta kuma jiro taleefanka. Waxba lama wicin. Dib u geli SIM-ka ama mid kale ka dooro Habaynta.</string>
     <string name="alert_sim_not_chosen">Taleefankani wuxuu leeyahay laba SIM. Ka dooro SIM-ka USSD qaybta Habaynta. Waxba lama wici doono ilaa markaas.</string>

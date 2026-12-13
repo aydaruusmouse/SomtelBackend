@@ -49,6 +49,25 @@ class BalanceMonitorService : Service() {
     private val smsPendingQueue = ArrayDeque<SmsPendingTransferStore.Item>()
     /** Recently seen `Tixraac` ids so broadcast + inbox do not double-enqueue. */
     private val smsSeenTixraac = LinkedHashMap<String, Long>()
+    private val seenTixPrefs by lazy { applicationContext.getSharedPreferences("sarif_seen_tix", MODE_PRIVATE) }
+
+    /** Restore deposits already handled (24 h) — a restart must never re-send a late duplicate SMS. */
+    @Volatile private var seenTixLoaded = false
+
+    private fun loadSeenTixraacLocked() {
+        seenTixLoaded = true
+        val raw = seenTixPrefs.getString("map", null) ?: return
+        runCatching {
+            val o = org.json.JSONObject(raw)
+            for (k in o.keys()) smsSeenTixraac.putIfAbsent(k, o.getLong(k))
+        }
+    }
+
+    private fun saveSeenTixraacLocked() {
+        val o = org.json.JSONObject()
+        smsSeenTixraac.entries.toList().takeLast(500).forEach { o.put(it.key, it.value) }
+        seenTixPrefs.edit().putString("map", o.toString()).apply()
+    }
     private lateinit var smsPendingStore: SmsPendingTransferStore
     /** Exclusive USSD dial/capture — SMS must wait, never abort an in-flight balance/transfer. */
     private val ussdSessionMutex = Mutex()
@@ -511,6 +530,7 @@ class BalanceMonitorService : Service() {
             smsPendingQueue.clear()
             smsPendingQueue.addAll(smsPendingStore.load())
             val now = System.currentTimeMillis()
+            loadSeenTixraacLocked()
             for (item in smsPendingQueue) {
                 val tix = item.tixraacId?.trim()?.takeIf { it.isNotEmpty() } ?: continue
                 smsSeenTixraac.putIfAbsent(tix, item.enqueuedAtMs)
@@ -903,6 +923,26 @@ class BalanceMonitorService : Service() {
      * awaiting transfer with the same amount; if that one was logged "not confirmed", rewrite
      * its Activity entry to success and count it in the stats.
      */
+    /** Receipt SMS already used (by its Tix, else its text) — the same SMS arrives 2-3 times. */
+    private val usedReceiptKeys = LinkedHashMap<String, Long>()
+
+    /** Resolve an outbound receipt SMS against waiting transfers — each receipt only once. */
+    fun resolveReceiptSmsOnce(body: String) {
+        val now = System.currentTimeMillis()
+        val key = Regex("""Tix[:\s]*([A-Za-z]{2}\d{6}\.\d{4}\.\d+)""").find(body)?.groupValues?.get(1)
+            ?: body.replace(Regex("""\s+"""), " ").trim()
+        synchronized(usedReceiptKeys) {
+            usedReceiptKeys.entries.removeAll { now - it.value > 60 * 60_000L }
+            if (usedReceiptKeys.containsKey(key)) return
+            usedReceiptKeys[key] = now
+        }
+        val prefs = SecurePrefs(applicationContext)
+        val words = prefs.activeFlow?.smsWords.orEmpty()
+        val amount = SmsDepositParser.parseOutboundReceiptAmount(body, words)
+        Log.i(TAG, "outbound receipt SMS amount=$amount — matching waiting transfers")
+        resolveReceiptSms(amount, prefs.subscriptionId)
+    }
+
     private fun resolveReceiptSms(smsAmount: BigDecimal?, subId: Int) {
         val now = System.currentTimeMillis()
         val matched = synchronized(awaitingReceiptsLock) {
@@ -1674,7 +1714,7 @@ class BalanceMonitorService : Service() {
 
         if (outbound && body != null) {
             // Activity log / stats: works even when the SMS lands after the hold window closed.
-            resolveReceiptSms(SmsDepositParser.parseOutboundReceiptAmount(body, flowSmsWords), prefs.subscriptionId)
+            resolveReceiptSmsOnce(body)
         }
 
         if (!prefs.smsTriggerEnabled || !prefs.mayRunAutomation) return
@@ -1744,7 +1784,7 @@ class BalanceMonitorService : Service() {
                     list[idx] = merged
                     smsPendingQueue.clear()
                     smsPendingQueue.addAll(list)
-                    if (tix != null) smsSeenTixraac[tix] = now
+                    if (tix != null) { smsSeenTixraac[tix] = now; saveSeenTixraacLocked() }
                     smsPendingStore.save(smsPendingQueue.toList())
                     Log.i(
                         TAG,
@@ -1765,6 +1805,7 @@ class BalanceMonitorService : Service() {
             )
             if (tix != null) {
                 smsSeenTixraac[tix] = now
+                saveSeenTixraacLocked()
             }
             smsPendingStore.save(smsPendingQueue.toList())
             Log.i(
@@ -1793,6 +1834,7 @@ class BalanceMonitorService : Service() {
         val tix = tixraacId?.trim()?.takeIf { it.isNotEmpty() } ?: return
         synchronized(smsPendingLock) {
             smsSeenTixraac[tix] = System.currentTimeMillis()
+            saveSeenTixraacLocked()
             pruneSeenTixraacLocked(System.currentTimeMillis())
         }
     }
@@ -1807,6 +1849,10 @@ class BalanceMonitorService : Service() {
     }
 
     private fun pruneSeenTixraacLocked(now: Long) {
+        // Every seen-check goes through here: load the saved list first. The startup balance check
+        // reads recent inbox SMS before SMS listening starts — without this, already-sent deposits
+        // were queued again after a monitor restart.
+        if (!seenTixLoaded) loadSeenTixraacLocked()
         val iter = smsSeenTixraac.entries.iterator()
         while (iter.hasNext()) {
             val e = iter.next()
@@ -1960,6 +2006,7 @@ class BalanceMonitorService : Service() {
                             ut = ut,
                             // Already dismissed + waited it out a few lines above — dialing now.
                             skipPreDismiss = true,
+                            retryable = true,
                         )
                     } catch (t: Throwable) {
                         Log.e(TAG, "smsTransferWorker: attempt failed", t)
@@ -2045,7 +2092,16 @@ class BalanceMonitorService : Service() {
                         )
                         dropSmsQueueItem(liveItem, reason = "insufficient funds")
                         // C: Somtel says the money is not there — read the real balance for Last balance.
-                        quickBalanceCheck(prefs, prefs.subscriptionId)
+                        val left = quickBalanceCheck(prefs, prefs.subscriptionId)
+                        // Part of the money was taken meanwhile (e.g. a sale out of the same wallet):
+                        // send what is really there now instead of waiting for the next deposit.
+                        if (left != null && left >= smsMinTransfer() &&
+                            synchronized(smsPendingLock) { smsPendingQueue.isEmpty() }
+                        ) {
+                            Log.i(TAG, "smsTransferWorker: wallet still has $left after insufficient — send it now")
+                            enqueueSmsTransfer(left, tixraacId = null)
+                            continue
+                        }
                         postNotificationUpdate(
                             getString(
                                 R.string.notify_status_sms_insufficient,
@@ -2072,6 +2128,9 @@ class BalanceMonitorService : Service() {
                                         "drop amount=${liveItem.amount} (already sent or no money)"
                                 )
                                 dropSmsQueueItem(liveItem, reason = "balance below minimum after failure")
+                                // Given up after failed attempts: counted as one failed transfer.
+                                UsageStatsStore(applicationContext).recordTransferFailed()
+                                scope.launch { com.sarif.auto.domain.UssdStateObserver.emitTransferStatsChanged() }
                                 continue
                             }
                             synchronized(smsPendingLock) {
@@ -2392,6 +2451,8 @@ class BalanceMonitorService : Service() {
          * transfer dials immediately instead of paying the dismiss/settle delay twice.
          */
         skipPreDismiss: Boolean = false,
+        /** SMS queue will retry this deposit: a failed attempt is logged as an error, not a failed transfer. */
+        retryable: Boolean = false,
     ): TransferOutcome {
         val pin = prefs.pin
         val recipient = prefs.activeRecipient
@@ -2596,8 +2657,9 @@ class BalanceMonitorService : Service() {
                 // do not record transfer stats on a now-obsolete execution.
                 if (!coroutineContext.isActive) return TransferOutcome.TransientFailure
                 applyLastBalanceAfterSuccessfulTransfer(sendOutcome.results, sendAmount)
-                UsageStatsStore(applicationContext).recordTransferSuccess(sendAmount)
-                scope.launch {
+                // Stats off the transfer path — the next queued transfer may dial meanwhile.
+                scope.launch(Dispatchers.IO) {
+                    UsageStatsStore(applicationContext).recordTransferSuccess(sendAmount)
                     com.sarif.auto.domain.UssdStateObserver.emitTransferStatsChanged()
                 }
                 // Flow success message: who received it (name, merchant / phone number) and its Tix.
@@ -2648,6 +2710,16 @@ class BalanceMonitorService : Service() {
                 gapMs = 250L,
             )
             delay(ut.dismissBeforeTransferMs.coerceAtLeast(400L))
+            if (retryable) {
+                // Not final: the queue retries it. Counted once, only if it is finally given up.
+                logActivityError(
+                    stage = ActivityLogFormatter.Stage.SEND_MONEY,
+                    rawDetail = lastMsg?.trim().orEmpty().ifBlank { "USSD session failed — retrying" },
+                    subId = subId,
+                )
+                Log.w(TAG, "executeTransfer: attempt not successful amount=$sendAmount — will retry (not counted as failed)")
+                return TransferOutcome.TransientFailure
+            }
             UsageStatsStore(applicationContext).recordTransferFailed()
             scope.launch {
                 com.sarif.auto.domain.UssdStateObserver.emitTransferStatsChanged()
@@ -2701,6 +2773,7 @@ class BalanceMonitorService : Service() {
             ) {
                 Log.d(TAG, "executeTransfer: clear transfer receipt / final USSD without closing app")
                 UssdAccessibilityService.dismissReceiptGently(applicationContext)
+                UssdExecutor.markSessionEnded()
                 // Receipt already closed (Cancel tapped) → no settle; the next transfer may dial now.
                 if (UssdAccessibilityService.hasLingeringOverlay(applicationContext)) {
                     delay(ut.dismissAfterSkipTransferMs)
@@ -2769,6 +2842,11 @@ class BalanceMonitorService : Service() {
         private var runningInstance: BalanceMonitorService? = null
 
         /** A flow success message arrived by SMS — add its receiver to the last transfer's card. */
+        fun onOutboundReceiptSms(body: String) {
+            val svc = runningInstance ?: return
+            svc.mainHandler.post { svc.resolveReceiptSmsOnce(body) }
+        }
+
         fun onFlowReceiptSms(body: String) {
             val svc = runningInstance ?: return
             svc.mainHandler.post { svc.enrichFlowTransferFromSms(body) }

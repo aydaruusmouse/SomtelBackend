@@ -1,24 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nasiye launcher icon: brand shield with an "N" monogram and speed lines. -->
+<!-- Duliye launcher icon: blue background, white "D" with white / teal circular transfer arrows. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#0B1821"
+        android:fillColor="#2447D6"
         android:pathData="M0,0h108v108H0z" />
-    <path
-        android:fillColor="#1AC9E6"
-        android:pathData="M54,22L76.5,32.2V51.5c0,13.8 -9.5,25.1 -22.5,29 -13,-3.9 -22.5,-15.2 -22.5,-29V32.2L54,22z" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M44.6,66.5V38.5L63.4,66.5V38.5"
-        android:strokeWidth="5.6"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M24.5,62.5h7.2v2.6h-7.2zM26.2,66.4h7.2v2.1H26.2zM27.8,69.7h6.2v1.7h-6.2z" />
+    <group
+        android:scaleX="2.4"
+        android:scaleY="2.4"
+        android:translateX="25.2"
+        android:translateY="25.2">
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M4.2,13.6A8,8 0,0 1,19.2 8.5M16.7,8.9L19.3,8.6L19.7,5.9"
+            android:strokeWidth="2.2"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M19.8,10.4A8,8 0,0 1,4.8 15.5M7.3,15.1L4.7,15.4L4.3,18.1"
+            android:strokeWidth="2.2"
+            android:strokeColor="#5EEAD4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M9.2,8.3h2.4a3.7,3.7 0,0 1,0 7.4H9.2z" />
+    </group>
 </vector>

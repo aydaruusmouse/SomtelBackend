@@ -66,8 +66,22 @@ object YieldFocusForUssd {
      * [Intent.ACTION_CALL] (avoids USSD opening behind Suge → empty AX / invalid MMI).
      */
     suspend fun yieldAndSettle(settleMs: Long = 220L) {
+        // Our app is not on screen → nothing can cover the USSD dialog; dial without the wait.
+        if (!isAppOnScreen()) {
+            Log.d(TAG, "YieldFocusForUssd: app not on screen — no yield/settle")
+            return
+        }
         yield()
         delay(settleMs.coerceAtLeast(120L))
+    }
+
+    /** True only while one of our activities is visible (a foreground service alone is not). */
+    fun isAppOnScreen(): Boolean = try {
+        val info = android.app.ActivityManager.RunningAppProcessInfo()
+        android.app.ActivityManager.getMyMemoryState(info)
+        info.importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE
+    } catch (_: Exception) {
+        true
     }
 
     private fun doYield(act: Activity) {

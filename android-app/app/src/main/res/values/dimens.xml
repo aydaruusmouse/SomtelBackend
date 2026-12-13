@@ -20,7 +20,7 @@
     <dimen name="dashboard_report_value_max_size">18sp</dimen>
     <dimen name="dashboard_report_value_height">28dp</dimen>
     <dimen name="dashboard_report_value_min_size">9sp</dimen>
-    <dimen name="dashboard_action_tile_min_height">96dp</dimen>
+    <dimen name="dashboard_action_tile_min_height">58dp</dimen>
     <!-- Home hero: header bottom padding / matching negative overlap for the balance card -->
     <dimen name="dashboard_hero_overlap_padding">64dp</dimen>
     <dimen name="dashboard_hero_overlap_neg">-44dp</dimen>

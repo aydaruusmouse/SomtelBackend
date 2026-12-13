@@ -197,7 +197,11 @@ object BalanceParser {
         if (b.contains("expand") && (b.contains("edahab") || b.contains("898") || b.contains("222"))) {
             return true
         }
-        if (b.contains("edahab") && (b.contains("sariftay") || b.contains("tixraac") || b.contains("shilling"))) {
+        // eDahab SMS text — but not a numbered USSD menu that merely lists "Tixraac" / "Furo eDahab"
+        // (DBI *777#: "6.Tixraac Kooban … 9.Furo eDahab").
+        if (b.contains("edahab") && (b.contains("sariftay") || b.contains("tixraac") || b.contains("shilling")) &&
+            !Regex("""(?s)(^|\s)1\.\s*\S.*\s2\.\s*\S""").containsMatchIn(b)
+        ) {
             return true
         }
         // Android status bar / notification shade dump — network speed widget never appears in USSD dialogs.
@@ -223,7 +227,11 @@ object BalanceParser {
         if (b.contains("tap to try biometric")) return true
         if (b.contains("edahab wallet")) return true
         if (b.contains("check balance") && b.contains("wallet")) return true
-        if (b.contains("dbi account")) return true
+        // DBI's own USSD menu ("<DBI > 1.Eeg Hadhaaga 2.Lacag dhigasho … DBI Account…") is the real
+        // carrier dialog, not the DBI app: only treat "dbi account" as app chrome without a numbered menu.
+        if (b.contains("dbi account") && !b.contains("<dbi") &&
+            !Regex("""(?s)\b1\.\s*\S.*\b2\.\s*\S""").containsMatchIn(b)
+        ) return true
         return false
     }
 
@@ -380,6 +388,9 @@ object BalanceParser {
             t.contains("session busy") ||
             // eDahab: "Codsiyo badan ayaa laga diray lambarkaaga. Fadlan isku day …" (too many requests).
             t.contains("codsiyo badan") ||
+            // Somtel: "Error occurred (546).Please try after some time." — carrier busy, retry later.
+            (t.contains("error occurred") && t.contains("try after")) ||
+            t.contains("try after some time") ||
             t.contains("network error") ||
             t.contains("try again later") ||
             t.contains("ussd_return_failure") ||

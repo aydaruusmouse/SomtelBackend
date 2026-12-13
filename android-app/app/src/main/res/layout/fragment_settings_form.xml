@@ -508,11 +508,13 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:text="@string/hint_step_delay"
+                    android:visibility="gone"
                     android:textColor="@color/sarif_on_surface_muted"
                     android:textSize="12sp" />
 
                 <Spinner
                     android:id="@+id/spinnerStepDelay"
+                    android:visibility="gone"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_settings_toggle_row"
@@ -524,11 +526,13 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:text="@string/hint_transfer_step_delay"
+                    android:visibility="gone"
                     android:textColor="@color/sarif_on_surface_muted"
                     android:textSize="12sp" />
 
                 <Spinner
                     android:id="@+id/spinnerTransferStepDelay"
+                    android:visibility="gone"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_settings_toggle_row"
@@ -540,11 +544,13 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:text="@string/hint_ax_ussd_min_gap"
+                    android:visibility="gone"
                     android:textColor="@color/sarif_on_surface_muted"
                     android:textSize="12sp" />
 
                 <Spinner
                     android:id="@+id/spinnerAxUssdMinGap"
+                    android:visibility="gone"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_settings_toggle_row"

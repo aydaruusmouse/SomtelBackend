@@ -56,6 +56,7 @@ import java.util.concurrent.atomic.AtomicInteger
 class UssdAccessibilityService : AccessibilityService() {
 
     private val mainHandler = Handler(Looper.getMainLooper())
+    private var lastNotTypedBlob = ""
     @Volatile private var injecting = false
     private var consecutiveFillNoClick = 0
     private var lastFailureElapsed = 0L
@@ -132,6 +133,12 @@ class UssdAccessibilityService : AccessibilityService() {
         // Text carried by the phone dialog's own event — free to read (no window walk / binder
         // calls into a busy phone process) and available the instant the dialog appears.
         val evText = ussdEventText(event)
+        // Somtel "Error occurred (546). Please try after some time." — end the step with that text
+        // (so the chain sees a carrier failure) and close the dialog so it never stays on screen.
+        if (evText.isNotEmpty() && looksLikeCarrierBusy(evText)) {
+            handleCarrierBusy(evText)
+            return
+        }
         if (inputToInject == null) {
             if (evText.isNotEmpty() && tryEarlyFinishFromEventText(evText)) return
             if (earlyWatch != null) requestEarlyCheck(fromPoll = false)
@@ -209,6 +216,18 @@ class UssdAccessibilityService : AccessibilityService() {
                     bankPinDigits = UssdPinBridge.sendChainBankPinDigits
                         .takeUnless { UssdPinBridge.exactFlowSteps },
                 )
+                if (decision is ArmedInput.NotHere && pkg.contains("phone", ignoreCase = true) &&
+                    blob.isNotBlank() && blob != lastNotTypedBlob
+                ) {
+                    // Debug: why a phone-dialog screen was not typed on (flow screens skipped).
+                    lastNotTypedBlob = blob
+                    Log.w(
+                        TAG,
+                        "USSD AX: not typing (screenRead=${decision.screenRead} flow=${UssdPinBridge.exactFlowSteps} " +
+                            "pin=${pin != null} menu=${menuKey != null} lastFlowKey=${UssdPinBridge.lastFlowTypedScreen.take(40)}) " +
+                            "pkg=$pkg blob=${blob.replace('\n', '|').take(400)}"
+                    )
+                }
                 if (decision is ArmedInput.NotHere && !decision.screenRead) continue
                 if (decision is ArmedInput.Type && UssdPinBridge.exactFlowSteps) {
                     UssdPinBridge.lastFlowTypedScreen = UssdScreens.flowScreenKey(blob)
@@ -435,6 +454,40 @@ class UssdAccessibilityService : AccessibilityService() {
         earlyWatch = null
         armedInjectWasConfirmation = false
         lastInjectScreenBlob = ""
+    }
+
+    private fun looksLikeCarrierBusy(text: String): Boolean {
+        val t = text.lowercase()
+        return (t.contains("error occurred") && t.contains("try after")) || t.contains("try after some time")
+    }
+
+    private fun handleCarrierBusy(text: String) {
+        val busyLine = text.lines().firstOrNull { looksLikeCarrierBusy(it) }?.trim() ?: text.trim()
+        Log.w(TAG, "USSD AX: carrier busy — $busyLine — finish step + close dialog")
+        // Deliver to whatever is waiting: an armed input / post-inject capture, or a balance read.
+        if (UssdPinBridge.armedPin != null || UssdPinBridge.armedMenuKey != null || earlyWatch != null) {
+            finishPostInject(busyLine)
+        } else {
+            UssdPinBridge.finishWithCapturedText(busyLine)
+        }
+        if (UssdPinBridge.hasReadCapturePending()) UssdPinBridge.finishReadCaptureWith(busyLine)
+        injecting = false
+        consecutiveFillNoClick = 0
+        // Tap OK (now and once more shortly after — Samsung may redraw the dialog).
+        val close = Runnable {
+            for (root in collectCandidateRoots()) {
+                try {
+                    val blob = dumpNodeTexts(root)
+                    if (looksLikeCarrierBusy(blob) && clickConfirm(root)) {
+                        Log.d(TAG, "USSD AX: carrier busy dialog closed")
+                    }
+                } finally {
+                    root.recycle()
+                }
+            }
+        }
+        close.run()
+        mainHandler.postDelayed(close, 400L)
     }
 
     private fun finishPostInject(text: String?) {

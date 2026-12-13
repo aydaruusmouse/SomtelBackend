@@ -39,6 +39,19 @@ object BillingStatus {
 
     fun date(ms: Long): String = SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date(ms))
 
+    /** "2 days 5 hours", "5 hours 20 min", "20 min" — time left until [ms]. */
+    fun left(ms: Long, now: Long): String {
+        val mins = ((ms - now).coerceAtLeast(0L) / 60_000L)
+        val d = mins / (24 * 60)
+        val h = (mins / 60) % 24
+        val m = mins % 60
+        return when {
+            d > 0 -> "$d day(s) $h hour(s)"
+            h > 0 -> "$h hour(s) $m min"
+            else -> "${m.coerceAtLeast(1)} min"
+        }
+    }
+
     private fun daysUntil(ms: Long, now: Long): Int = ((ms - now + DAY_MS - 1) / DAY_MS).toInt().coerceAtLeast(0)
 
     fun current(context: Context, now: Long = System.currentTimeMillis()): Status {
@@ -53,14 +66,14 @@ object BillingStatus {
             now < end -> {
                 val d = daysUntil(end, now)
                 if (d <= reminderDaysBefore(context)) {
-                    Status(Level.SOON, "Expires in $d day(s) — on ${date(end)}")
+                    Status(Level.SOON, "Expires in ${left(end, now)} — on ${date(end)}")
                 } else {
                     Status(Level.OK, "Active until ${date(end)}")
                 }
             }
             now < stops -> Status(
                 Level.GRACE,
-                "Expired on ${date(end)} — sending stops in ${daysUntil(stops, now)} day(s)",
+                "Expired on ${date(end)} — sending stops in ${left(stops, now)}",
             )
             else -> Status(Level.STOPPED, "Expired on ${date(end)} — sending stopped")
         }

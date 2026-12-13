@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Nasiye App</string>
+    <string name="app_name">Duliye App</string>
     <string name="notify_channel_name">Balance monitor</string>
     <string name="notify_channel_desc">Runs USSD checks in the foreground</string>
     <string name="notify_title">Balance monitor active</string>
@@ -45,18 +45,18 @@
     <string name="btn_open_app_settings">Open app settings</string>
     <string name="btn_open_accessibility_settings">Open accessibility</string>
     <string name="accessibility_service_description">Types your service PIN into the carrier USSD dialog when the phone cannot send it automatically.</string>
-    <string name="toast_enable_accessibility">Enable Nasiye App under Downloaded apps in Accessibility settings.</string>
+    <string name="toast_enable_accessibility">Enable Duliye App under Downloaded apps in Accessibility settings.</string>
     <string name="toast_restricted_settings_required">Sideloaded app: open App settings → ⋮ → Allow restricted settings, then enable Accessibility.</string>
-    <string name="toast_accessibility_enabled">Accessibility enabled for Nasiye App.</string>
+    <string name="toast_accessibility_enabled">Accessibility enabled for Duliye App.</string>
     <string name="btn_battery_unrestricted">Battery: Unrestricted</string>
     <string name="dialog_trigger_denial_title">Step 1 — Trigger (required once)</string>
-    <string name="dialog_trigger_denial_body">You installed Nasiye App from a link or file (not Google Play). Android blocks accessibility until you complete 3 steps.\n\nStep 1 — trigger the denial once:\n1. Tap Open accessibility below\n2. Downloaded apps → Nasiye App → turn ON\n3. You will see App was denied access — tap OK or Dismiss\n4. Press Back to return here for Step 2\n\nThis is required for APKs from Google Drive, WhatsApp, or USB. It is not a bug.</string>
+    <string name="dialog_trigger_denial_body">You installed Duliye App from a link or file (not Google Play). Android blocks accessibility until you complete 3 steps.\n\nStep 1 — trigger the denial once:\n1. Tap Open accessibility below\n2. Downloaded apps → Duliye App → turn ON\n3. You will see App was denied access — tap OK or Dismiss\n4. Press Back to return here for Step 2\n\nThis is required for APKs from Google Drive, WhatsApp, or USB. It is not a bug.</string>
     <string name="dialog_restricted_settings_title">Step 2 — Allow restricted settings</string>
-    <string name="dialog_restricted_settings_body">You should see \"Controlled by restricted setting\" under Nasiye App in Accessibility — that means Step 1 is done.\n\n1. Tap Open app settings below\n2. On the Nasiye App app info screen, tap ⋮ (three dots, top-right)\n3. Tap Allow restricted settings\n4. Enter your phone PIN or fingerprint\n5. Press Back to Nasiye App — Step 3 opens automatically\n\nTecno / Infinix: Settings → Apps → Nasiye App → App info → ⋮ → Allow restricted settings. If ⋮ is missing, long-press the Nasiye App icon → App info → ⋮.</string>
-    <string name="label_accessibility_restricted_hint">See \"Controlled by restricted setting\" under Nasiye App? Tap Step 2 below, or tap this message if you already saw \"App was denied access\".</string>
+    <string name="dialog_restricted_settings_body">You should see \"Controlled by restricted setting\" under Duliye App in Accessibility — that means Step 1 is done.\n\n1. Tap Open app settings below\n2. On the Duliye App app info screen, tap ⋮ (three dots, top-right)\n3. Tap Allow restricted settings\n4. Enter your phone PIN or fingerprint\n5. Press Back to Duliye App — Step 3 opens automatically\n\nTecno / Infinix: Settings → Apps → Duliye App → App info → ⋮ → Allow restricted settings. If ⋮ is missing, long-press the Duliye App icon → App info → ⋮.</string>
+    <string name="label_accessibility_restricted_hint">See \"Controlled by restricted setting\" under Duliye App? Tap Step 2 below, or tap this message if you already saw \"App was denied access\".</string>
     <string name="toast_denial_acknowledged">Step 1 done. Now allow restricted settings (Step 2).</string>
-    <string name="dialog_enable_accessibility_title">Step 3 — Enable Nasiye App</string>
-    <string name="dialog_enable_accessibility_body">1. Tap Open accessibility\n2. Downloaded apps → Nasiye App → ON\n3. Confirm Allow on the warning screen\n\nTap Battery: Unrestricted so Android does not suspend the app in the background (Tecno/Hiber).</string>
+    <string name="dialog_enable_accessibility_title">Step 3 — Enable Duliye App</string>
+    <string name="dialog_enable_accessibility_body">1. Tap Open accessibility\n2. Downloaded apps → Duliye App → ON\n3. Confirm Allow on the warning screen\n\nTap Battery: Unrestricted so Android does not suspend the app in the background (Tecno/Hiber).</string>
     <string name="label_accessibility_status_off">Accessibility: OFF</string>
     <string name="label_accessibility_status_on">Accessibility: ON</string>
     <string name="hint_pin">Service PIN</string>
@@ -208,7 +208,7 @@
     <string name="dashboard_section_status">System status</string>
     <string name="splash_headline">Protect every exchange transaction</string>
     <string name="splash_subtitle">Monitor balance and transfers on your device with a secure, licensed session.</string>
-    <string name="login_hero_title">Sign in to Nasiye App</string>
+    <string name="login_hero_title">Sign in to Duliye App</string>
     <string name="nav_home">Home</string>
     <string name="nav_activity">Activity</string>
     <string name="nav_settings">Configure</string>
@@ -290,7 +290,7 @@
     <string name="label_mode_auto_ussd">Auto USSD</string>
     <string name="label_mode_sms_trigger">SMS trigger</string>
     <string name="settings_section_accessibility">Accessibility USSD</string>
-    <string name="settings_section_accessibility_sub">Turn this on, then enable Nasiye App under Android accessibility. On Samsung, if the service keeps turning off, set this app’s battery usage to Unrestricted.</string>
+    <string name="settings_section_accessibility_sub">Turn this on, then enable Duliye App under Android accessibility. On Samsung, if the service keeps turning off, set this app’s battery usage to Unrestricted.</string>
     <string name="settings_section_scripts">USSD scripts</string>
     <string name="settings_section_scripts_sub">Top: balance USSD (*222# or *800# + PIN + 1 for balance). Bottom: money-send / bank transfer (*800# + PIN + 5,2,4,1… — separate flow).</string>
     <string name="settings_section_bank_balance">Bank balance check</string>
@@ -333,7 +333,7 @@
 
     <string name="login_title">Sign in</string>
     <string name="login_subtitle">Use the phone number and password from your admin (same as on the portal).</string>
-    <string name="login_subtitle_with_license">Enter the phone number, password, and license key your admin gave you. All three are required. Agent mark code is optional.</string>
+    <string name="login_subtitle_with_license">Enter your phone number and password. Agent mark code is optional.</string>
     <string name="register_title">Create account</string>
     <string name="register_subtitle">First time only: enter your phone number and a password (min 6 characters). Must match what the admin set on the portal once you connect the API.</string>
     <string name="hint_phone_login">Phone number</string>
@@ -479,11 +479,11 @@
         <item quantity="one">License expires in %d day</item>
         <item quantity="other">License expires in %d days</item>
     </plurals>
-    <string name="license_expiry_text">Your Nasiye license ends on %1$s. Renew it before then so automatic transfers keep running.</string>
+    <string name="license_expiry_text">Your Duliye license ends on %1$s. Renew it before then so automatic transfers keep running.</string>
     <string name="license_expiry_title_expired">License expired</string>
     <string name="license_revoked_title">License stopped</string>
-    <string name="license_ended_text">Automatic transfers are stopped. Contact your Nasiye agent, then sign in again.</string>
-    <string name="license_expiry_text_expired">Your Nasiye license ended on %1$s. Automatic transfers are stopped until you renew it.</string>
+    <string name="license_ended_text">Automatic transfers are stopped. Contact your Duliye agent, then sign in again.</string>
+    <string name="license_expiry_text_expired">Your Duliye license ended on %1$s. Automatic transfers are stopped until you renew it.</string>
     <string name="dashboard_metric_speed">Avg SMS → sent (today)</string>
     <string name="dashboard_metric_speed_none">—</string>
     <string name="dashboard_metric_speed_detail">%1$d transfers · fastest %2$s</string>
@@ -496,8 +496,8 @@
     <string name="update_up_to_date">You have the latest version.</string>
     <string name="update_check_failed">Could not check for updates: %1$s</string>
     <string name="update_available_title">Update available — %1$s</string>
-    <string name="update_available_body">A new version of Nasiye App is ready.\n\n%1$s</string>
-    <string name="update_available_body_no_notes">A new version of Nasiye App is ready.</string>
+    <string name="update_available_body">A new version of Duliye App is ready.\n\n%1$s</string>
+    <string name="update_available_body_no_notes">A new version of Duliye App is ready.</string>
     <string name="update_btn_install">Update now</string>
     <string name="update_btn_later">Later</string>
     <string name="update_downloading">Downloading update… %1$d%%</string>
@@ -506,17 +506,17 @@
     <string name="update_failed">Update failed: %1$s</string>
     <string name="update_install_failed">Update could not be installed: %1$s</string>
     <string name="update_need_permission_title">Allow app updates</string>
-    <string name="update_need_permission_body">To update itself, Nasiye App needs \"Install unknown apps\" permission. Turn it on in the next screen, press Back, then tap Update now again. This is needed only once.</string>
+    <string name="update_need_permission_body">To update itself, Duliye App needs \"Install unknown apps\" permission. Turn it on in the next screen, press Back, then tap Update now again. This is needed only once.</string>
     <string name="update_btn_open_settings">Open settings</string>
 
     <!-- 1.4.7: errors without the server address -->
-    <string name="error_server_unreachable">Can\'t reach the Nasiye server. Check the internet connection and try again.</string>
+    <string name="error_server_unreachable">Can\'t reach the Duliye server. Check the internet connection and try again.</string>
     <string name="error_generic">Something went wrong. Please try again.</string>
     <!-- 1.4.7: settings lock -->
     <string name="settings_locked_tap_to_unlock">Settings locked · tap to unlock</string>
     <string name="settings_unlocked_tap_to_lock">Settings unlocked · tap to save and lock</string>
     <string name="settings_unlock_title">Unlock settings</string>
-    <string name="settings_unlock_message">Enter your Nasiye password to change the settings.</string>
+    <string name="settings_unlock_message">Enter your Duliye password to change the settings.</string>
     <string name="settings_unlock_confirm">Unlock the settings to change them? Save locks them again.</string>
     <string name="settings_unlock_password_hint">Password</string>
     <string name="settings_unlock_button">Unlock</string>
@@ -541,12 +541,12 @@
     <string name="dashboard_report_month_button">Month</string>
     <string name="activity_sent_to">To: %1$s</string>
     <string name="activity_to_bank">Bank (own account)</string>
-    <string name="alert_channel_name">Nasiye on / off</string>
+    <string name="alert_channel_name">Duliye on / off</string>
     <string name="alert_channel_description">Sound when automatic transfers start or stop, and SIM problems.</string>
-    <string name="alert_monitor_on_title">Nasiye is ON</string>
+    <string name="alert_monitor_on_title">Duliye is ON</string>
     <string name="alert_monitor_on_text">Automatic transfers are running.</string>
-    <string name="alert_monitor_off_title">Nasiye is OFF</string>
-    <string name="alert_monitor_off_text">Automatic transfers have stopped. Open Nasiye and press Play to start again.</string>
+    <string name="alert_monitor_off_title">Duliye is OFF</string>
+    <string name="alert_monitor_off_text">Automatic transfers have stopped. Open Duliye and press Play to start again.</string>
     <string name="alert_sim_title">SIM not available</string>
     <string name="alert_sim_missing">The SIM chosen in Settings is not in the phone. Nothing was dialed. Put the SIM back or choose another one in Settings.</string>
     <string name="alert_sim_not_chosen">This phone has two SIMs. Choose the SIM for USSD in Settings. Nothing is dialed until then.</string>

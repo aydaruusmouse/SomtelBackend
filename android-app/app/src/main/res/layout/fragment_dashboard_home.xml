@@ -166,10 +166,10 @@
                 android:layout_height="match_parent"
                 android:background="@drawable/bg_balance_card"
                 android:gravity="center_vertical"
-                android:minHeight="112dp"
+                android:minHeight="88dp"
                 android:orientation="horizontal"
-                android:paddingHorizontal="20dp"
-                android:paddingVertical="16dp">
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="10dp">
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -428,10 +428,10 @@
                 android:layout_weight="1"
                 android:background="@drawable/bg_metric_tile_green"
                 android:gravity="center"
-                android:minHeight="@dimen/dashboard_report_row_min_height"
+                android:minHeight="0dp"
                 android:orientation="vertical"
                 android:paddingHorizontal="6dp"
-                android:paddingVertical="10dp">
+                android:paddingVertical="5dp">
 
                 <View
                     android:layout_width="18dp"
@@ -459,10 +459,10 @@
                 android:layout_weight="1"
                 android:background="@drawable/bg_metric_tile_amber"
                 android:gravity="center"
-                android:minHeight="@dimen/dashboard_report_row_min_height"
+                android:minHeight="0dp"
                 android:orientation="vertical"
                 android:paddingHorizontal="6dp"
-                android:paddingVertical="10dp">
+                android:paddingVertical="5dp">
 
                 <View
                     android:layout_width="18dp"
@@ -492,10 +492,10 @@
                 android:visibility="gone"
                 android:background="@drawable/bg_metric_tile_red"
                 android:gravity="center"
-                android:minHeight="@dimen/dashboard_report_row_min_height"
+                android:minHeight="0dp"
                 android:orientation="vertical"
                 android:paddingHorizontal="6dp"
-                android:paddingVertical="10dp">
+                android:paddingVertical="5dp">
 
                 <View
                     android:layout_width="18dp"
@@ -522,6 +522,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
+                android:visibility="gone"
                 android:background="@drawable/bg_metric_tile_cyan"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
@@ -595,7 +596,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="4dp"
                 android:baselineAligned="false"
                 android:orientation="horizontal">
 
@@ -621,17 +622,17 @@
                     android:minHeight="@dimen/dashboard_action_tile_min_height"
                     android:orientation="vertical"
                     android:paddingHorizontal="8dp"
-                    android:paddingVertical="14dp">
+                    android:paddingVertical="6dp">
 
                     <FrameLayout
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
                         android:background="@drawable/bg_action_icon_purple">
 
                         <ImageView
                             android:id="@+id/iconActionMonitor"
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
                             android:layout_gravity="center"
                             android:importantForAccessibility="no"
                             android:src="@drawable/ic_action_play"
@@ -642,13 +643,13 @@
                         android:id="@+id/textActionMonitor"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="3dp"
                         android:ellipsize="end"
                         android:gravity="center"
                         android:maxLines="1"
                         android:text="@string/dashboard_action_monitor_play"
                         android:textColor="@color/sarif_on_surface"
-                        android:textSize="12sp"
+                        android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -675,16 +676,16 @@
                     android:minHeight="@dimen/dashboard_action_tile_min_height"
                     android:orientation="vertical"
                     android:paddingHorizontal="8dp"
-                    android:paddingVertical="14dp">
+                    android:paddingVertical="6dp">
 
                     <FrameLayout
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
                         android:background="@drawable/bg_action_icon_blue">
 
                         <ImageView
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
                             android:layout_gravity="center"
                             android:importantForAccessibility="no"
                             android:src="@drawable/ic_action_tune"
@@ -694,13 +695,13 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="3dp"
                         android:ellipsize="end"
                         android:gravity="center"
                         android:maxLines="1"
                         android:text="@string/dashboard_action_settings"
                         android:textColor="@color/sarif_on_surface"
-                        android:textSize="12sp"
+                        android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -726,16 +727,16 @@
                     android:minHeight="@dimen/dashboard_action_tile_min_height"
                     android:orientation="vertical"
                     android:paddingHorizontal="8dp"
-                    android:paddingVertical="14dp">
+                    android:paddingVertical="6dp">
 
                     <FrameLayout
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
                         android:background="@drawable/bg_action_icon_orange">
 
                         <ImageView
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
                             android:layout_gravity="center"
                             android:importantForAccessibility="no"
                             android:src="@drawable/ic_action_list"
@@ -745,13 +746,13 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="3dp"
                         android:ellipsize="end"
                         android:gravity="center"
                         android:maxLines="1"
                         android:text="@string/dashboard_action_log"
                         android:textColor="@color/sarif_on_surface"
-                        android:textSize="12sp"
+                        android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

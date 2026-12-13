@@ -323,6 +323,15 @@ class SecurePrefs(context: Context) {
         prefs.edit().putString(key, value.trim()).apply()
     }
 
+    /** Once per install generation: clear saved USSD timings so new defaults reach old phones. */
+    fun resetUssdTimingsOnce() {
+        val flag = "ussd_timings_reset_v2"
+        if (prefs.getBoolean(flag, false)) return
+        clearUssdTimingOverrides()
+        prefs.edit().putBoolean(flag, true).apply()
+        Log.i(TAG, "USSD timings reset to defaults (one time)")
+    }
+
     /** Clears all USSD timing keys so [UssdTimingKeys] built-in defaults apply again. */
     fun clearUssdTimingOverrides() {
         val e = prefs.edit()

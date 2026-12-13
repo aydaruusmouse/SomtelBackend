@@ -1237,6 +1237,15 @@ object SendMoneyUssdInteractive {
                 if (confirmPromptSeenAt == 0L && lastStepCapture.contains("hubtaa", ignoreCase = true)) {
                     confirmPromptSeenAt = SystemClock.elapsedRealtime()
                 }
+                // PIN was typed and sent but the receipt screen was not read in time (it can come a
+                // moment later): the money may have moved. Treat as "unconfirmed" — never retried, the
+                // queue goes on at once and the receipt SMS confirms it in the background.
+                if (confirmPromptSeenAt == 0L && thisIsPinStep && i == trimmed.lastIndex &&
+                    (lastStepCapture.isBlank() || lastStepCapture.trim() == "PIN_SENT")
+                ) {
+                    Log.w(TAG, "sendMoney: PIN sent, no receipt read yet — unconfirmed, confirm by SMS in background")
+                    confirmPromptSeenAt = SystemClock.elapsedRealtime()
+                }
                 val res = results.last()
                 if (res is UssdResult.Failure && res.code == -6) {
                     val priorMessages = results.filterIsInstance<UssdResult.Message>()

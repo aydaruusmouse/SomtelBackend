@@ -106,6 +106,13 @@ class UssdExecutor(
             Log.w(TAG, "USSD popup reject: not an MMI/USSD code len=${t.length}")
             return false
         }
+        // Back-to-back sessions: keep ≥1 s after the last one closed. A lone transfer never waits.
+        val sinceEnd = android.os.SystemClock.elapsedRealtime() - lastSessionEndElapsed
+        if (lastSessionEndElapsed > 0L && sinceEnd < MIN_GAP_AFTER_SESSION_MS) {
+            val wait = MIN_GAP_AFTER_SESSION_MS - sinceEnd
+            Log.d(TAG, "USSD popup: ${sinceEnd}ms since last session — wait ${wait}ms (carrier gap)")
+            delay(wait)
+        }
         // Clear stuck OK / Cancel / MMI before dialing — only when something is actually up.
         if (UssdAccessibilityService.hasLingeringOverlay(appContext)) {
             val cleared = UssdAccessibilityService.dismissUntilClear(appContext)
@@ -287,6 +294,18 @@ class UssdExecutor(
 
     companion object {
         private const val TAG = "SarifAuto"
+
+        /** Somtel rejects a new USSD sent right after the last one ("Error occurred (546)…"). */
+        private const val MIN_GAP_AFTER_SESSION_MS = 1_000L
+
+        @Volatile
+        private var lastSessionEndElapsed = 0L
+
+        /** Call when a transfer's USSD session has closed; the next dial keeps [MIN_GAP_AFTER_SESSION_MS]. */
+        fun markSessionEnded() {
+            lastSessionEndElapsed = android.os.SystemClock.elapsedRealtime()
+        }
+
 
         /**
          * Strip bidi marks / fullwidth * # / interior spaces so the dialer sees a valid MMI string.

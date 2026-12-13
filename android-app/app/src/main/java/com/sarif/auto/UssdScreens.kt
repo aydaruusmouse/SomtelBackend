@@ -251,7 +251,15 @@ object UssdScreens {
     /** True if this is real carrier USSD text, not the home screen / widgets. */
     internal fun isPlausibleUssdCapture(blob: String): Boolean {
         if (blob.isBlank()) return false
-        return ussdBlobPriorityScore(blob) >= 70
+        if (ussdBlobPriorityScore(blob) >= 70) return true
+        // Portal flow: any USSD input screen (text + Send button) is the next step, whatever its
+        // wording ("1. Akoonnadayda 2. Akoon Kale" scored low and waited ~2 s of retries).
+        if (UssdPinBridge.exactFlowSteps) {
+            val b = blob.lowercase()
+            val text = b.replace("cancel", "").replace("send", "").replace("ok", "").trim()
+            if (b.contains("send") && text.length >= 3 && !looksLikeNonUssdPhoneChrome(blob)) return true
+        }
+        return false
     }
 
     /** When two windows score the same, prefer a clean snapshot over RIL error stacks and shorter over longer. */
@@ -428,7 +436,11 @@ object UssdScreens {
      */
     internal fun decideFlowStepInput(pkg: String, blob: String, value: String?, lastTypedScreen: String): ArmedInput? {
         if (value.isNullOrEmpty()) return null
-        if (!isLikelyUssdWindow(pkg, blob)) return ArmedInput.NotHere(screenRead = false)
+        // Flow: follow the configured steps — the screen's wording doesn't matter, only that it is
+        // the phone's USSD dialog (never another app).
+        if (pkg.equals(BuildConfig.APPLICATION_ID, ignoreCase = true) || !isUssdDialogPackage(pkg)) {
+            return ArmedInput.NotHere(screenRead = false)
+        }
         val b = blob.lowercase()
         // Still loading, or a carrier/modem error: leave it to the normal handling.
         if (b.contains("running") || BalanceParser.looksLikeStackedPhoneUssdModemError(blob)) return null

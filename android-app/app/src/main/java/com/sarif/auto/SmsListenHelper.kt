@@ -173,6 +173,14 @@ object SmsListenHelper {
         if (flowDeposit == null && flow?.parseReceipt(text) != null) {
             BalanceMonitorService.onFlowReceiptSms(text)
         }
+        // Our own transfer's receipt (eDahab "… Ayaad u Dirtay …") from a trusted or flow channel:
+        // confirms an "unconfirmed" transfer (each receipt once, even when the SMS comes 2-3 times).
+        if (flowDeposit == null &&
+            (SmsDepositParser.isTrustedSender(from) || flow?.isReceiptSender(from) == true) &&
+            SmsDepositParser.isOutboundReceipt(text, flowSmsWords)
+        ) {
+            BalanceMonitorService.onOutboundReceiptSms(text)
+        }
         if (flowDeposit == null && SmsDepositParser.isTrustedSender(from)) {
             if (SmsDepositParser.isOutboundReceipt(text, flowSmsWords)) {
                 SendMoneyUssdInteractive.noteOutboundReceiptSms(
@@ -343,10 +351,16 @@ object SmsListenHelper {
             scheduleInboxReread(context.applicationContext, reason = "empty broadcast bodies")
             return
         }
-        for ((from, body) in bySender) {
-            // If OEM batches two complete 898 SMS into one broadcast, split on Tixraac/ADEEGA.
-            for (piece in splitMergedTrustedBodies(body.toString())) {
-                processIncomingSms(context, from, piece, "broadcast", detectedSubId)
+        // Handle the SMS on the SMS thread, not the main thread: the USSD Accessibility watcher runs
+        // on main, and a burst of duplicate SMS there delayed reading the next USSD screen by seconds.
+        val app = context.applicationContext
+        val work = bySender.map { (from, body) -> from to body.toString() }
+        inboxHandler.post {
+            for ((from, body) in work) {
+                // If OEM batches two complete 898 SMS into one broadcast, split on Tixraac/ADEEGA.
+                for (piece in splitMergedTrustedBodies(body)) {
+                    processIncomingSms(app, from, piece, "broadcast", detectedSubId)
+                }
             }
         }
     }

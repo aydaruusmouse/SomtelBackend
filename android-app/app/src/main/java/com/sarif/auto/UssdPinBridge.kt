@@ -31,6 +31,9 @@ object UssdPinBridge {
         get() = ussdTimingsInternal
 
     fun applyRuntimeUssdTimings(p: SecurePrefs) {
+        // One time per phone: drop old saved USSD timings (e.g. a 500 ms screen check) so the
+        // current fast defaults apply.
+        p.resetUssdTimingsOnce()
         ussdTimingsInternal = UssdRuntimeTimings.fromSecurePrefs(p)
     }
 
@@ -217,6 +220,17 @@ object UssdPinBridge {
             }
         }
         completeNow?.let { (d, best) -> d.complete(best) }
+    }
+
+    /** Carrier error ("Error occurred (546)…") ends a read capture at once with that text. */
+    fun finishReadCaptureWith(text: String) {
+        val d = synchronized(lock) {
+            val p = readCapturePending ?: return
+            readCapturePending = null
+            readCaptureBest = ""
+            p
+        }
+        d.complete(text)
     }
 
     fun finalizeReadUssdTextCaptureFromAccessibility() {

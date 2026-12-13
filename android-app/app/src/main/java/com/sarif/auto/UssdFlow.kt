@@ -394,7 +394,12 @@ class UssdFlowStore(context: Context) {
 
     fun all(): List<UssdFlow> {
         val raw = prefs.getString(K_FLOWS, null) ?: return emptyList()
-        return runCatching { UssdFlow.listFromJson(JSONArray(raw)) }.getOrDefault(emptyList())
+        // Parsing + compiling every SMS format costs ~100 ms+; the transfer path asks for the
+        // active flow many times, so reuse the parsed list until the stored JSON changes.
+        cache?.let { (r, list) -> if (r == raw) return list }
+        val list = runCatching { UssdFlow.listFromJson(JSONArray(raw)) }.getOrDefault(emptyList())
+        cache = raw to list
+        return list
     }
 
     fun find(key: String): UssdFlow? = all().firstOrNull { it.key == key }
@@ -404,6 +409,8 @@ class UssdFlowStore(context: Context) {
     }
 
     companion object {
+        @Volatile
+        private var cache: Pair<String, List<UssdFlow>>? = null
         private const val PREFS = "sarif_ussd_flows"
         private const val K_VERSION = "version"
         private const val K_FLOWS = "flows"

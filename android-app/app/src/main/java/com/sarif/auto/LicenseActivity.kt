@@ -159,11 +159,10 @@ class LicenseActivity : AppCompatActivity() {
                     setPadding(px(6), px(12), px(6), px(12))
                     addView(text(if (sel) "✓" else "○", 18f, if (sel) blue else border, bold = true, center = true))
                     addView(text(p.name, 14f, if (sel) blue else navy, bold = true, center = true))
+                    // Dollar first, cash (SLSH) second: "$15" then "= 179,300 SLSH".
+                    addView(text("$${usd(p.price)}", 17f, if (sel) blue else navy, bold = true, center = true))
                     if (p.priceSlsh > 0) {
-                        addView(text(money(p.priceSlsh), 17f, if (sel) blue else navy, bold = true, center = true))
-                        addView(text("SLSH · ≈ $${p.price}", 11f, muted, center = true))
-                    } else {
-                        addView(text("$${p.price}", 17f, if (sel) blue else navy, bold = true, center = true))
+                        addView(text("= ${money(p.priceSlsh)} SLSH", 11f, muted, center = true))
                     }
                     setOnClickListener { selectedPlan = p; render() }
                 }, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) marginStart = px(8) })
@@ -182,7 +181,7 @@ class LicenseActivity : AppCompatActivity() {
                 if (row.size == 1) line.addView(View(this), LinearLayout.LayoutParams(0, 0, 1f).apply { marginStart = px(10) })
                 body.addView(line)
             }
-            val amountText = if (plan.priceSlsh > 0) "SLSH ${money(plan.priceSlsh)} (≈ $${plan.price})" else "$${plan.price}"
+            val amountText = if (plan.priceSlsh > 0) "$${usd(plan.price)} (= ${money(plan.priceSlsh)} SLSH)" else "$${usd(plan.price)}"
             body.addView(text("Pay $amountText to the merchant: tap Pay, check the code, press call and enter your own PIN.", 13f, muted))
 
             // One payment at a time: while one waits for approval, "I paid" is locked.
@@ -251,6 +250,10 @@ class LicenseActivity : AppCompatActivity() {
     }
 
     // ——— Actions ———
+
+    /** "15.00" → "15", "7.50" → "7.50". */
+    private fun usd(price: String): String =
+        if (price.contains('.') && price.substringAfter('.').trimEnd('0').isEmpty()) price.substringBefore('.') else price
 
     /** Opens the dialer with the channel's pay code (merchant + amount filled in); the user presses call. */
     private fun pay(c: BillingApi.Channel, plan: BillingApi.Plan) {

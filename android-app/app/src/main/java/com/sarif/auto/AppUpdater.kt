@@ -170,7 +170,7 @@ object AppUpdater {
         val installed = signerDigests(installedInfo(pm, context.packageName))
         val incoming = signerDigests(archive)
         if (installed.isEmpty() || installed != incoming) {
-            throw IOException("Update is not signed with the Nasiye key — refused")
+            throw IOException("Update is not signed with the Duliye key — refused")
         }
     }
 
