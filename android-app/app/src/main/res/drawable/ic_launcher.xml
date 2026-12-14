@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Duliye launcher icon: blue background, white "D" with white / teal circular transfer arrows. -->
+<!-- Duliye launcher icon: rounded blue square, white "D" with white / teal circular transfer arrows. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -7,7 +7,7 @@
     android:viewportHeight="108">
     <path
         android:fillColor="#2447D6"
-        android:pathData="M0,0h108v108H0z" />
+        android:pathData="M26,0h56a26,26 0,0 1,26 26v56a26,26 0,0 1,-26 26h-56a26,26 0,0 1,-26 -26v-56a26,26 0,0 1,26 -26z" />
     <group
         android:scaleX="2.4"
         android:scaleY="2.4"

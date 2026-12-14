@@ -700,6 +700,8 @@ class BalanceMonitorService : Service() {
             .setSmallIcon(R.drawable.ic_stat_notification)
             .setContentIntent(pi)
             .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
             .build()
     }
 
@@ -1139,10 +1141,14 @@ class BalanceMonitorService : Service() {
         val ch = NotificationChannel(
             CHANNEL_ID,
             getString(R.string.notify_channel_name),
-            NotificationManager.IMPORTANCE_DEFAULT
+            NotificationManager.IMPORTANCE_LOW
         ).apply {
             description = getString(R.string.notify_channel_desc)
+            setSound(null, null)
+            enableVibration(false)
         }
+        // The old channel made a sound on every status update; Android keeps a channel's sound once made.
+        try { nm.deleteNotificationChannel("sarif_balance_monitor_v2") } catch (_: Exception) {}
         nm.createNotificationChannel(ch)
     }
 
@@ -2856,7 +2862,7 @@ class BalanceMonitorService : Service() {
         private var lastAppliedMonitorConfigKey: String? = null
 
         /** Bumped so devices that created the channel as LOW importance get a visible default again. */
-        private const val CHANNEL_ID = "sarif_balance_monitor_v2"
+        private const val CHANNEL_ID = "sarif_balance_monitor_v3"
         private const val NOTIFICATION_ID = 1001
         private const val NOTIFY_SNIPPET_MAX = 220
         private const val BALANCE_FAIL_BACKOFF_CAP_MS = 60_000L

@@ -301,7 +301,7 @@ class SettingsFormFragment : Fragment() {
         val values = timingValues(c, current)
         spinner.adapter = ArrayAdapter(
             requireContext(),
-            android.R.layout.simple_spinner_dropdown_item,
+            R.layout.item_timing_dropdown,
             values.map { timingLabel(c, it) },
         )
         spinner.tag = values
@@ -543,7 +543,7 @@ class SettingsFormFragment : Fragment() {
 
     private companion object {
         /** Balance loop wait: 1 s is both the fastest and the default; 5 s for a slow network. */
-        val INTERVAL_S = TimingChoices(listOf(1L, 2L, 3L, 5L), normal = 1L, seconds = true)
+        val INTERVAL_S = TimingChoices(listOf(1L, 2L, 3L, 5L, 7L, 10L, 15L, 20L, 25L), normal = 1L, seconds = true)
         /** Balance step delay: 80 ms is the floor SecurePrefs allows; 200 ms is the default. */
         val STEP_DELAY_MS = TimingChoices(listOf(80L, 120L, 160L, 200L, 300L), normal = 200L)
         /** Transfer step delay: 400 ms default; slower networks need ~600–800. */
