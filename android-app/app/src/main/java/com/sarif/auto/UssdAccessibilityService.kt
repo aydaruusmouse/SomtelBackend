@@ -464,6 +464,7 @@ class UssdAccessibilityService : AccessibilityService() {
     private fun handleCarrierBusy(text: String) {
         val busyLine = text.lines().firstOrNull { looksLikeCarrierBusy(it) }?.trim() ?: text.trim()
         Log.w(TAG, "USSD AX: carrier busy — $busyLine — finish step + close dialog")
+        lastCarrierTroubleAt = SystemClock.elapsedRealtime()
         // Deliver to whatever is waiting: an armed input / post-inject capture, or a balance read.
         if (UssdPinBridge.armedPin != null || UssdPinBridge.armedMenuKey != null || earlyWatch != null) {
             finishPostInject(busyLine)
@@ -1533,6 +1534,9 @@ class UssdAccessibilityService : AccessibilityService() {
 
         /** Set while a portal flow with its own balance check runs: its last screen closes with Cancel. */
         @Volatile var preferCancelOnReceipt: Boolean = false
+
+        /** Last time the carrier was busy (546) or very slow — the next transfer dial pauses briefly. */
+        @Volatile var lastCarrierTroubleAt: Long = 0L
 
         suspend fun dismissReceiptGently(context: Context, gapMs: Long = 180L) {
             if (!isEnabled(context)) return

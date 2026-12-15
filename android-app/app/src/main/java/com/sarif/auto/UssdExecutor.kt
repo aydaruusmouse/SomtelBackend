@@ -41,7 +41,7 @@ class UssdExecutor(
     context: Context,
     private val subscriptionId: Int
 ) {
-    private val appContext = context.applicationContext
+    val appContext: Context = context.applicationContext
     private val handler = Handler(Looper.getMainLooper())
 
     private fun logStepMeta(index: Int, total: Int, ussd: String) {

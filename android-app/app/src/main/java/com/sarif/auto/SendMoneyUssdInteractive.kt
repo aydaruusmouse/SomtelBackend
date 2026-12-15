@@ -309,9 +309,24 @@ object SendMoneyUssdInteractive {
         timeoutMs: Long,
         dialedAt: Long,
     ): OpenerPinResult {
-        val deadline = SystemClock.elapsedRealtime() + timeoutMs
+        var deadline = SystemClock.elapsedRealtime() + timeoutMs
+        // Slow network: the first screen can take longer than the timeout. While the phone still
+        // shows "USSD code running…" and nothing was typed, keep waiting (up to this hard cap)
+        // instead of moving on and typing the next step into the wrong screen.
+        val hardCap = dialedAt + timeoutMs + OPENER_SLOW_EXTRA_MS
         var errorSeenAt = 0L
-        while (SystemClock.elapsedRealtime() < deadline) {
+        while (true) {
+            if (SystemClock.elapsedRealtime() >= deadline) {
+                val ev = UssdAccessibilityService.dialogEventTextSince(dialedAt).trim()
+                val stillRunning = UssdPinBridge.armedPin != null &&
+                    (ev.isEmpty() || ev.contains("USSD code running", ignoreCase = true))
+                if (stillRunning && SystemClock.elapsedRealtime() < hardCap) {
+                    Log.w(TAG, "sendMoney: opener still running — wait longer for its first screen")
+                    deadline = hardCap
+                } else {
+                    break
+                }
+            }
             if (pinDeferred.isCompleted) {
                 return OpenerPinResult(pinDeferred.await(), pinTyped = UssdPinBridge.armedPin == null)
             }
@@ -333,6 +348,8 @@ object SendMoneyUssdInteractive {
         val pinTyped = UssdPinBridge.armedPin == null
         return OpenerPinResult(if (pinDeferred.isCompleted) pinDeferred.await() else null, pinTyped)
     }
+
+    private val OPENER_SLOW_EXTRA_MS = 15_000L
 
     private suspend fun readUssdCapture(timeoutMs: Long): String {
         UssdPinBridge.abortReadUssdTextCapture()
@@ -939,6 +956,12 @@ object SendMoneyUssdInteractive {
                 if (axPopupOpener) {
                     val pinDigits = nextPinDigits ?: PlaceholderUssd.resolvePinDigitsForUssd(prefs.pin)
                     Log.i(TAG, "sendMoney: popup opener → AX service PIN, then menu/stacked follow-up")
+                    // Somtel was busy (546) or slow in the last 2 min: give it a moment before a new session.
+                    val sinceTrouble = SystemClock.elapsedRealtime() - UssdAccessibilityService.lastCarrierTroubleAt
+                    if (UssdAccessibilityService.lastCarrierTroubleAt > 0L && sinceTrouble < 120_000L) {
+                        Log.i(TAG, "sendMoney: carrier was busy/slow ${sinceTrouble / 1000}s ago — pause 4000ms before dial")
+                        delay(4_000L)
+                    }
                     var openerAttempt = 0
                     // Every retry below happens before any PIN was typed, so nothing was sent yet.
                     val maxOpenerAttempts = 3
@@ -1209,6 +1232,21 @@ object SendMoneyUssdInteractive {
                     UssdAccessibilityService.dismissUntilClear(appCtx, timeoutMs = 1_500L)
                     return@withContext finish()
                 }
+                // Wrong screen guard: a phone number / amount must never go into a numbered menu
+                // (e.g. a stale "1.Dollar 2.Shilling" screen left after a 546). Stop; the worker retries clean.
+                if (opener.length >= 3 && !opener.startsWith("*")) {
+                    val screen = UssdAccessibilityService.dialogEventTextSince(stepStartedAt)
+                        .ifBlank { lastStepCapture }
+                    val isMenu = Regex("""(^|\s)1\s*\.""").containsMatchIn(screen) &&
+                        Regex("""(^|\s)2\s*\.""").containsMatchIn(screen)
+                    val asksInput = Regex("(?i)geli|enter|qor").containsMatchIn(screen)
+                    if (isMenu && !asksInput) {
+                        Log.w(TAG, "sendMoney: menu on screen, step expects input — wrong screen, abort + retry clean")
+                        appendAndNotify(UssdResult.Failure(UssdResult.FAILURE_USSD_LAUNCH, "wrong USSD screen"))
+                        UssdAccessibilityService.recoverStaleUssdSession(appCtx)
+                        return@withContext finish()
+                    }
+                }
                 val thisIsPinStep = isPinSendStep(
                     opener,
                     prefs.activeTransferPin2.filter { it.isDigit() },
@@ -1236,6 +1274,28 @@ object SendMoneyUssdInteractive {
                 lastStepCapture = (results.lastOrNull() as? UssdResult.Message)?.text.orEmpty()
                 if (confirmPromptSeenAt == 0L && lastStepCapture.contains("hubtaa", ignoreCase = true)) {
                     confirmPromptSeenAt = SystemClock.elapsedRealtime()
+                }
+                // Final PIN sent but its screen not read yet: the receipt usually arrives 1-3 s later as
+                // its own dialog. Wait for it (up to 6 s) so the transfer is confirmed from the screen,
+                // not only later by SMS.
+                if (confirmPromptSeenAt == 0L && thisIsPinStep && i == trimmed.lastIndex &&
+                    (lastStepCapture.isBlank() || lastStepCapture.trim() == "PIN_SENT")
+                ) {
+                    val since = SystemClock.elapsedRealtime()
+                    val until = since + 6_000L
+                    while (SystemClock.elapsedRealtime() < until) {
+                        val ev = UssdAccessibilityService.dialogEventTextSince(since).trim()
+                        val low = ev.lowercase()
+                        if (ev.length >= 12 && !low.contains("ussd code running") &&
+                            !low.contains("diraysaa") && !low.contains("geli") && !low.contains("pin")
+                        ) {
+                            Log.i(TAG, "sendMoney: receipt after PIN read from dialog event len=${ev.length}")
+                            results[results.lastIndex] = UssdResult.Message(ev)
+                            lastStepCapture = ev
+                            break
+                        }
+                        delay(120L)
+                    }
                 }
                 // PIN was typed and sent but the receipt screen was not read in time (it can come a
                 // moment later): the money may have moved. Treat as "unconfirmed" — never retried, the

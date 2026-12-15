@@ -367,6 +367,12 @@ object BalanceUssdInteractive {
         fun arm(t: String) = if (isPin(t)) UssdPinBridge.beginPinSession(t) else UssdPinBridge.beginMenuSession(t)
 
         UssdAccessibilityService.awaitUssdLineFree()
+        // A late menu from the previous try must be closed, or this dial is typed into it ("Invalid value").
+        if (UssdAccessibilityService.hasLingeringOverlay(executor.appContext)) {
+            Log.w(TAG, "interactive: leftover USSD screen before dial — closing it")
+            UssdAccessibilityService.dismissUntilClear(executor.appContext, timeoutMs = 2_500L)
+            delay(300L)
+        }
         UssdAccessibilityService.prepareArmedInjectSession()
         UssdPinBridge.abortSession()
         var deferred = arm(steps[1])
@@ -388,16 +394,73 @@ object BalanceUssdInteractive {
                 delay(if (isPin(steps[i])) 40L else 15L)
             }
             val timeout = if (i == 1) ut.sendPinAfterOpenTimeoutMs else ut.sendAxFollowTimeoutMs
-            val captured = withTimeoutOrNull(timeout) { deferred.await() }?.trim()
+            var captured = withTimeoutOrNull(timeout) { deferred.await() }?.trim()
+            if (captured.isNullOrBlank() && i == 1) {
+                // Slow carrier: wait (up to 15 s more) while the phone still shows "USSD code running".
+                val extraUntil = SystemClock.elapsedRealtime() + 15_000L
+                var lateMenu = false
+                Log.d(TAG, "interactive: opener still running — wait longer")
+                UssdAccessibilityService.lastCarrierTroubleAt = SystemClock.elapsedRealtime()
+                while (SystemClock.elapsedRealtime() < extraUntil) {
+                    if (deferred.isCompleted) {
+                        captured = runCatching { deferred.getCompleted() }.getOrNull()?.trim()
+                        if (!captured.isNullOrBlank()) break
+                    }
+                    val ev = UssdAccessibilityService.dialogEventTextSince(openerLaunchedAt)
+                    if (ev.isNotBlank() && !ev.contains("USSD code running", ignoreCase = true)) {
+                        lateMenu = true
+                        break
+                    }
+                    delay(250L)
+                }
+                if (captured.isNullOrBlank() && lateMenu) {
+                    // First menu came late — arm the first input again so it is typed into that menu now.
+                    Log.d(TAG, "interactive: late first screen — typing step 2 now")
+                    UssdPinBridge.abortSession()
+                    UssdAccessibilityService.prepareArmedInjectSession()
+                    deferred = arm(steps[1])
+                    UssdAccessibilityService.scheduleArmedInjectKicks()
+                    captured = withTimeoutOrNull(ut.sendAxFollowTimeoutMs) { deferred.await() }?.trim()
+                }
+            }
             if (captured.isNullOrBlank()) {
                 UssdPinBridge.abortSession()
                 Log.w(TAG, "interactive: popup step ${i + 1} — no screen")
+                // Close a late reply so it can't swallow the next dial.
+                val lateUntil = SystemClock.elapsedRealtime() + 4_000L
+                while (SystemClock.elapsedRealtime() < lateUntil) {
+                    if (UssdAccessibilityService.hasLingeringOverlay(executor.appContext)) {
+                        UssdAccessibilityService.dismissUntilClear(executor.appContext, timeoutMs = 2_000L)
+                        break
+                    }
+                    delay(200L)
+                }
                 onResult(UssdResult.Failure(-6, "accessibility step timeout"))
                 return
             }
             Log.d(TAG, "interactive: popup step ${i + 1} ok")
             onResult(UssdResult.Message(captured))
             if (BalanceParser.isHardFailure(captured)) return
+            // Last step was the PIN and its screen was not read yet (PIN_SENT): the balance reply
+            // comes a moment later as its own dialog. Wait for it instead of giving up right away.
+            if (i == steps.size - 1 && isPin(steps[i]) &&
+                (captured.equals("PIN_SENT", ignoreCase = true) || captured.length < 12)
+            ) {
+                val since = SystemClock.elapsedRealtime()
+                val deadline = since + ut.sendAxFollowTimeoutMs.coerceAtLeast(6_000L)
+                while (SystemClock.elapsedRealtime() < deadline) {
+                    val ev = UssdAccessibilityService.dialogEventTextSince(since).trim()
+                    if (ev.length >= 12 && !ev.contains("USSD code running", ignoreCase = true) &&
+                        !looksLikeBalancePinPromptStill(ev)
+                    ) {
+                        Log.i(TAG, "interactive: reply after PIN read from dialog event len=${ev.length}")
+                        onResult(UssdResult.Message(ev))
+                        return
+                    }
+                    delay(120L)
+                }
+                Log.w(TAG, "interactive: no reply screen after PIN")
+            }
         }
     }
 
