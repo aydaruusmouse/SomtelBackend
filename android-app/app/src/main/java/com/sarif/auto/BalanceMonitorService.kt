@@ -242,6 +242,15 @@ class BalanceMonitorService : Service() {
                     SmsStartupOutcome.ParseFailed -> {
                         if (!isActive) break
                         SmsListenHelper.scanRecentInboxBalanceHintsNow(applicationContext)
+                        // A deposit SMS is already waiting: its amount is all the transfer needs.
+                        // Stop the start-up balance retries and send it now.
+                        val depositWaiting = synchronized(smsPendingLock) { smsPendingQueue.isNotEmpty() } ||
+                            !deferredPendingSmsBody.isNullOrBlank()
+                        if (depositWaiting) {
+                            Log.w(TAG, "SMS startup: deposit SMS waiting — stop balance retries (attempt=$attempt), transfer now")
+                            balanceKnown = true
+                            break
+                        }
                         if (attempt >= MAX_SMS_STARTUP_BALANCE_ATTEMPTS) {
                             val lastBal = SecurePrefs(applicationContext).lastParsedBalancePlain
                             Log.w(
@@ -942,6 +951,14 @@ class BalanceMonitorService : Service() {
         val words = prefs.activeFlow?.smsWords.orEmpty()
         val amount = SmsDepositParser.parseOutboundReceiptAmount(body, words)
         Log.i(TAG, "outbound receipt SMS amount=$amount — matching waiting transfers")
+        // The receipt states the wallet left after the send ("Hadhaagaagu waa : 0 Dollar"): use it
+        // as Last balance, including 0. Skip a Shilling balance — Last balance is in dollars.
+        val after = SmsDepositParser.parseBalanceAfterOnly(body)
+        val shilling = Regex("""(?i)(hadhaaga\w*|haraaga\w*|balance)\s*(waa|is)?\s*:?\s*[\d.,]+\s*shil""").containsMatchIn(body)
+        if (after != null && after >= BigDecimal.ZERO && !shilling) {
+            broadcastParsedBalance(after)
+            Log.i(TAG, "Last balance=$after from outbound receipt SMS")
+        }
         resolveReceiptSms(amount, prefs.subscriptionId)
     }
 
@@ -2617,6 +2634,10 @@ class BalanceMonitorService : Service() {
                     val cleared = UssdAccessibilityService.dismissUntilClear(applicationContext)
                     Log.i(TAG, "executeTransfer: insufficient dialog dismissed=$cleared")
                 }
+                // The wallet holds less than we thought (exchanges or other sends spent it), so the
+                // stored Last balance is stale. Reset it; the next balance read or deposit SMS sets it again.
+                broadcastParsedBalance(BigDecimal.ZERO)
+                Log.w(TAG, "executeTransfer: Last balance reset to 0 after insufficient-funds reply")
                 return TransferOutcome.InsufficientFunds
             }
             if (sendOutcome.confirmationUnknown) {
