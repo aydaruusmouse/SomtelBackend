@@ -26,6 +26,7 @@
     </p>
 </div>
 
+@include('portal.partials.list-filter', ['placeholder' => 'Search type, status, amount or message…', 'dateLabel' => 'Date'])
 <div class="card card--flush">
     <div class="table-wrap">
         <table class="data-table">

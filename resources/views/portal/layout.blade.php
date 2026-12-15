@@ -486,6 +486,14 @@
 
         .btn--danger:hover { filter: brightness(1.06); }
 
+        .list-filter { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-bottom: 1rem; }
+        .list-filter__search { flex: 1 1 240px; display: flex; align-items: center; gap: 0.5rem; padding: 0 0.75rem; background: #fff; border: 1px solid var(--border); border-radius: 10px; color: #94a3b8; }
+        .list-filter__search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+        .list-filter__search input { flex: 1; border: 0; outline: 0; background: transparent; padding: 0.55rem 0; font: inherit; font-size: 0.875rem; color: inherit; min-width: 0; }
+        .list-filter__date { display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: .04em; }
+        .list-filter__date input { padding: 0.45rem 0.6rem; border: 1px solid var(--border); border-radius: 10px; font: inherit; font-size: 0.85rem; background: #fff; color: inherit; }
+        .list-filter__date input:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+        @media (max-width: 640px) { .list-filter__date { flex: 1 1 45%; } .list-filter__date input { flex: 1; } }
         .btn-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-top: 1rem; }
 
         /* —— Modal —— */

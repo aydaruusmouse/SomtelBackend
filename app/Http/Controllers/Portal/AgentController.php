@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Portal;
 
+use App\Support\ListFilter;
 use App\Http\Controllers\Controller;
 use App\Models\Agent;
 use App\Models\AppAccount;
@@ -12,12 +13,13 @@ use Illuminate\View\View;
 
 class AgentController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $agents = Agent::query()
+        $agents = ListFilter::from($request)->apply(Agent::query(), ['name', 'phone', 'email', 'code'])
             ->withCount('customers')
             ->orderByDesc('id')
-            ->simplePaginate(20);
+            ->simplePaginate(20)
+            ->withQueryString();
 
         return view('portal.agents.index', compact('agents'));
     }
@@ -65,13 +67,14 @@ class AgentController extends Controller
             ->with('status', 'Agent registered. Share the login and mark code with them once.');
     }
 
-    public function show(Agent $agent): View
+    public function show(Request $request, Agent $agent): View
     {
         $agent->loadCount('customers');
-        $customers = $agent->customers()
+        $customers = ListFilter::from($request)->apply($agent->customers()->getQuery(), ['username', 'name', 'phone', 'exchange_number'])
             ->with(['licenses' => fn ($q) => $q->orderByDesc('id')])
             ->orderByDesc('id')
-            ->simplePaginate(20);
+            ->simplePaginate(20)
+            ->withQueryString();
         $agents = Agent::query()->orderBy('name')->get(['id', 'name', 'code', 'is_active']);
 
         return view('portal.agents.show', compact('agent', 'customers', 'agents'));

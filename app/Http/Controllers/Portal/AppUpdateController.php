@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Portal;
 
+use App\Support\ListFilter;
 use App\Http\Controllers\Controller;
 use App\Models\AppAccount;
 use App\Models\AppReleaseRollout;
@@ -15,7 +16,7 @@ use Illuminate\View\View;
 /** Portal → App updates: who gets the published Nasiye release, and the test clients. */
 class AppUpdateController extends Controller
 {
-    public function index(AppReleaseService $releases): View
+    public function index(Request $request, AppReleaseService $releases): View
     {
         $release = $releases->current();
         $versionCode = $release ? (int) $release['versionCode'] : null;
@@ -30,7 +31,12 @@ class AppUpdateController extends Controller
         $customers = AppAccount::query()
             ->orderByDesc('update_tester')
             ->orderBy('username')
-            ->get(['id', 'username', 'phone', 'exchange_number', 'update_tester']);
+            ->get(['id', 'username', 'phone', 'exchange_number', 'update_tester', 'created_at']);
+        $customers = ListFilter::from($request)->filterCollection(
+            $customers,
+            fn (AppAccount $c) => implode(' ', [$c->username, $c->phone, $c->exchange_number]),
+            fn (AppAccount $c) => $c->created_at,
+        );
         // Highest app version each customer's phones report.
         $customerVersion = $devices->groupBy('app_account_id')
             ->map(fn ($g) => $g->sortByDesc('app_version_code')->first());

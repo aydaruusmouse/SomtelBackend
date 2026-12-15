@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Portal;
 
+use App\Support\ListFilter;
 use App\Http\Controllers\Controller;
 use App\Models\UssdFlow;
 use Illuminate\Http\RedirectResponse;
@@ -24,7 +25,7 @@ class UssdFlowController extends Controller
             'company' => $company,
             'companies' => UssdFlow::companies(),
             'counts' => UssdFlow::query()->selectRaw('company, count(*) as n')->groupBy('company')->pluck('n', 'company'),
-            'flows' => UssdFlow::query()->where('company', $company)->orderBy('sort_order')->orderBy('id')->get(),
+            'flows' => ListFilter::from($request)->apply(UssdFlow::query()->where('company', $company), ['name', 'key', 'description', 'steps', 'balance_steps'])->orderBy('sort_order')->orderBy('id')->get(),
         ]);
     }
 

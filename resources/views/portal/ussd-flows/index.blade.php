@@ -27,12 +27,13 @@
 </style>
 <nav class="flow-tabs">
     @foreach ($companies as $key => $c)
-        <a href="{{ route('portal.ussd-flows.index', ['company' => $key]) }}" class="flow-tab {{ $company === $key ? 'is-active' : '' }}">
+        <a href="{{ route('portal.ussd-flows.index', array_merge(request()->only(['q', 'from', 'to']), ['company' => $key])) }}" class="flow-tab {{ $company === $key ? 'is-active' : '' }}">
             {{ $c['label'] ?? $key }}<span class="count">{{ $counts[$key] ?? 0 }}</span>
         </a>
     @endforeach
 </nav>
 
+@include('portal.partials.list-filter', ['placeholder' => 'Search flow name, key or steps…', 'dateLabel' => 'Created', 'keep' => ['company']])
 <div class="card card--flush">
     <div class="table-wrap">
         <table class="data-table">

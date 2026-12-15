@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Portal;
 
+use App\Support\ListFilter;
 use App\Http\Controllers\Controller;
 use App\Models\Agent;
 use App\Models\AppAccount;
@@ -14,15 +15,16 @@ use Illuminate\View\View;
 
 class CustomerController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $accounts = AppAccount::query()
+        $accounts = ListFilter::from($request)->apply(AppAccount::query(), ['username', 'name', 'phone', 'exchange_number', 'agent.name', 'agent.code'])
             ->with([
                 'agent',
                 'licenses' => fn ($q) => $q->orderByDesc('id'),
             ])
             ->orderByDesc('id')
-            ->simplePaginate(20);
+            ->simplePaginate(20)
+            ->withQueryString();
 
         $agents = Agent::query()
             ->orderBy('name')

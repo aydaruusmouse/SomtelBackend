@@ -54,11 +54,12 @@
 
 <div class="device-filters">
     @foreach($filterLabels as $key => $label)
-        <a href="{{ route('portal.devices.index', ['filter' => $key]) }}"
+        <a href="{{ route('portal.devices.index', array_merge(request()->only(['q', 'from', 'to']), ['filter' => $key])) }}"
            class="device-filter {{ $filter === $key ? 'active' : '' }}">{{ $label }} <span>{{ $counts[$key] }}</span></a>
     @endforeach
 </div>
 
+@include('portal.partials.list-filter', ['placeholder' => 'Search customer, exchange #, phone or version…', 'dateLabel' => 'Last seen', 'keep' => ['filter']])
 <div class="card card--flush">
     <div class="table-wrap">
         <table class="data-table">

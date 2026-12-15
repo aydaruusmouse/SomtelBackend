@@ -132,6 +132,7 @@
     </div>
 </div>
 
+@include('portal.partials.list-filter', ['placeholder' => 'Search customer, exchange # or phone…', 'dateLabel' => 'Joined'])
 <div class="card card--flush">
     <div class="table-wrap">
         <table class="data-table">

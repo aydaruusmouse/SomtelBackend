@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Portal;
 
+use App\Support\ListFilter;
 use App\Http\Controllers\Controller;
 use App\Models\DeviceEvent;
 use App\Models\DeviceStatus;
@@ -16,10 +17,12 @@ class DeviceController extends Controller
     {
         $filter = in_array($request->query('filter'), self::FILTERS, true) ? $request->query('filter') : 'all';
 
-        $devices = DeviceStatus::query()
-            ->with('appAccount')
-            ->orderByDesc('last_seen_at')
-            ->get();
+        $lf = ListFilter::from($request);
+        $devices = $lf->filterCollection(
+            DeviceStatus::query()->with('appAccount')->orderByDesc('last_seen_at')->get(),
+            fn (DeviceStatus $d) => implode(' ', [$d->appAccount?->username, $d->appAccount?->name, $d->appAccount?->phone, $d->appAccount?->exchange_number, $d->device_id, $d->app_version, $d->last_error]),
+            fn (DeviceStatus $d) => $d->last_seen_at,
+        );
 
         $latestVersionCode = (int) $devices->max('app_version_code');
 
@@ -54,15 +57,16 @@ class DeviceController extends Controller
         ]);
     }
 
-    public function show(DeviceStatus $device): View
+    public function show(Request $request, DeviceStatus $device): View
     {
         $device->load('appAccount');
-        $events = DeviceEvent::query()
+        $events = ListFilter::from($request)->apply(DeviceEvent::query(), ['type', 'status', 'message', 'amount'], 'occurred_at')
             ->where('app_account_id', $device->app_account_id)
             ->where('device_id', $device->device_id)
             ->orderByDesc('occurred_at')
             ->orderByDesc('id')
-            ->paginate(100);
+            ->paginate(100)
+            ->withQueryString();
 
         return view('portal.devices.show', [
             'device' => $device,

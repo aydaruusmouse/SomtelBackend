@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Portal;
 
+use App\Support\ListFilter;
 use App\Http\Controllers\Controller;
 use App\Models\BillingSetting;
 use App\Models\LicensePayment;
@@ -17,7 +18,7 @@ class BillingController extends Controller
     public function index(Request $request): View
     {
         $status = (string) $request->query('status', LicensePayment::PENDING);
-        $payments = LicensePayment::query()
+        $payments = ListFilter::from($request)->apply(LicensePayment::query(), ['reference', 'payer_phone', 'plan_name', 'channel_name', 'appAccount.username', 'appAccount.phone', 'appAccount.exchange_number'])
             ->with(['license.appAccount'])
             ->when($status !== 'all', fn ($q) => $q->where('status', $status))
             ->latest()

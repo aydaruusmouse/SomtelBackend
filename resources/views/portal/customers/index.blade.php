@@ -11,6 +11,7 @@
     <button type="button" class="btn btn--primary" data-open-modal="modal-new-customer">+ New customer</button>
 </div>
 
+@include('portal.partials.list-filter', ['placeholder' => 'Search name, exchange #, phone or agent…', 'dateLabel' => 'Created'])
 <div class="card card--flush">
     <div class="table-wrap">
         <table class="data-table data-table--customers">

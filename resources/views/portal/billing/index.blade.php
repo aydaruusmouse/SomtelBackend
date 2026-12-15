@@ -102,9 +102,10 @@
     </div>
     <nav class="bl-tabs">
         @foreach (['pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected', 'all' => 'All'] as $key => $label)
-            <a href="{{ route('portal.billing.index', ['status' => $key]) }}" class="bl-tab {{ $status === $key ? 'is-active' : '' }}">{{ $label }}@if ($key === 'pending' && $pendingCount)<span class="n">{{ $pendingCount }}</span>@endif</a>
+            <a href="{{ route('portal.billing.index', array_merge(request()->only(['q', 'from', 'to']), ['status' => $key])) }}" class="bl-tab {{ $status === $key ? 'is-active' : '' }}">{{ $label }}@if ($key === 'pending' && $pendingCount)<span class="n">{{ $pendingCount }}</span>@endif</a>
         @endforeach
     </nav>
+    @include('portal.partials.list-filter', ['placeholder' => 'Search customer, phone, reference or plan…', 'dateLabel' => 'Date', 'keep' => ['status']])
     <div class="table-wrap" style="border:1px solid var(--border);border-radius:14px;">
         <table class="data-table">
             <thead><tr><th>Date</th><th>Customer</th><th>Plan</th><th>Amount</th><th>Paid to</th><th>From number / Ref</th><th>Status</th><th></th></tr></thead>
