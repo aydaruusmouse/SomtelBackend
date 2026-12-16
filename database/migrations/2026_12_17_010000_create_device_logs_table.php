@@ -16,8 +16,8 @@ return new class extends Migration
             $table->string('level', 1);
             $table->string('tag', 32)->nullable();
             $table->string('message', 500);
-            $table->timestamp('logged_at');
-            $table->timestamp('received_at');
+            $table->dateTime('logged_at');
+            $table->dateTime('received_at');
             $table->index(['app_account_id', 'device_id', 'logged_at']);
             $table->index('logged_at');
         });
