@@ -13,11 +13,31 @@ class DeviceStatus extends Model
     /** An error in the last hour counts as a current problem. */
     public const RECENT_ERROR_MINUTES = 60;
 
+    /** "Galaxy A04e (SM-A042F) · Android 13" — what the phone reported, or "" when unknown. */
+    public function phoneLabel(): string
+    {
+        $model = trim((string) $this->device_model);
+        $name = trim((string) $this->device_name);
+        $maker = ucfirst(strtolower(trim((string) $this->device_maker)));
+        if ($model === '' && $name === '') {
+            return '';
+        }
+        $label = $name !== '' && ! str_contains($name, $model)
+            ? $name.($model !== '' ? " ({$model})" : '')
+            : trim(($maker !== '' && ! str_starts_with(strtolower($model), strtolower($maker)) ? $maker.' ' : '').$model);
+
+        return $label.($this->android_version ? ' · Android '.$this->android_version : '');
+    }
+
     protected $fillable = [
         'app_account_id',
         'device_id',
         'app_version',
         'app_version_code',
+        'device_maker',
+        'device_model',
+        'device_name',
+        'android_version',
         'monitor_running',
         'mode',
         'accessibility_enabled',

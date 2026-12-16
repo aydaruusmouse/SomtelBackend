@@ -6,7 +6,7 @@ import org.json.JSONObject
 import java.io.File
 
 /**
- * Keeps this app's warning / error log lines (from its own logcat) in a small file, so they reach
+ * Keeps this app's problems (type + where, from its warning / error log lines) (from its own logcat) in a small file, so they reach
  * the portal ("Devices" → phone → Error log) with the next heartbeat — also after time offline.
  * Phone numbers and PINs are masked before anything is stored.
  */
@@ -21,6 +21,9 @@ class DeviceLogQueue(context: Context) {
         val since = prefs.getLong(KEY_LAST_MS, System.currentTimeMillis() - 10 * 60_000L)
         var newest = since
         val fresh = ArrayList<String>()
+        var lastType = ""
+        var lastText = ""
+        var lastAt = 0L
         try {
             val p = ProcessBuilder(
                 "logcat", "-d", "-v", "epoch",
@@ -31,12 +34,17 @@ class DeviceLogQueue(context: Context) {
                     val m = LINE.find(line) ?: continue
                     val atMs = (m.groupValues[1].toDouble() * 1000).toLong()
                     if (atMs <= since) continue
-                    val level = m.groupValues[2]
-                    val text = mask(m.groupValues[4].trim()).take(MAX_TEXT)
-                    if (text.isEmpty()) continue
-                    fresh += JSONObject().put("at_ms", atMs).put("level", level)
-                        .put("tag", m.groupValues[3].trim().take(32)).put("text", text).toString()
                     if (atMs > newest) newest = atMs
+                    val level = m.groupValues[2]
+                    val raw = m.groupValues[4].trim()
+                    // Only real problems: noise (capture retries, network) is dropped here.
+                    val issue = classify(m.groupValues[3].trim(), level, raw) ?: continue
+                    val text = mask("${issue.where}: $raw").take(MAX_TEXT)
+                    // Same problem repeated within 20 s → keep one line.
+                    if (issue.type == lastType && text == lastText && atMs - lastAt < 20_000L) continue
+                    lastType = issue.type; lastText = text; lastAt = atMs
+                    fresh += JSONObject().put("at_ms", atMs).put("level", level)
+                        .put("tag", issue.type).put("text", text).toString()
                 }
             }
             p.waitFor()
@@ -69,7 +77,45 @@ class DeviceLogQueue(context: Context) {
         runCatching { file.writeText(if (lines.isEmpty()) "" else lines.joinToString("\n", postfix = "\n")) }
     }
 
+    data class Issue(val type: String, val where: String)
+
     companion object {
+        /**
+         * Maps one log line to an issue type + where it happened, or null for noise.
+         * Types: carrier_busy, connection, invalid_value, no_screen, step_timeout, wrong_screen,
+         * insufficient, below_minimum, balance_failed, transfer_failed, unconfirmed, crash, error.
+         */
+        fun classify(tag: String, level: String, t: String): Issue? {
+            val l = t.lowercase()
+            val where = when {
+                tag == "AndroidRuntime" -> "App"
+                l.startsWith("sendmoney") || l.startsWith("executetransfer") || l.contains("smstransferworker") -> "Transfer"
+                l.startsWith("interactive") || l.contains("balance") -> "Balance check"
+                l.startsWith("ussd ax") -> "USSD screen"
+                else -> "App"
+            } + (Regex("""step (\d+)""").find(l)?.let { " step ${it.groupValues[1]}" } ?: "")
+            fun i(type: String) = Issue(type, where)
+            return when {
+                tag == "AndroidRuntime" -> i("crash")
+                l.contains("heartbeat failed") || l.contains("network callback") -> null
+                l.contains("implausible capture") || l.contains("weak capture") || l.contains("not typing") -> null
+                l.contains("546") || l.contains("carrier busy") -> i("carrier_busy")
+                l.contains("invalid mmi") || l.contains("connection problem") || l.contains("modem mmi") -> i("connection")
+                l.contains("invalid value") -> i("invalid_value")
+                l.contains("wrong screen") || l.contains("transfer screen during balance") -> i("wrong_screen")
+                l.contains("no screen") -> i("no_screen")
+                l.contains("follow-up timeout") || l.contains("step timeout") -> i("step_timeout")
+                l.contains("insufficient") -> i("insufficient")
+                l.contains("below") && (l.contains("min") || l.contains("$0.50")) -> i("below_minimum")
+                l.contains("unconfirmed") || l.contains("no receipt") -> i("unconfirmed")
+                l.contains("balance failed") || l.contains("balance not parsed") || l.contains("cycle error") -> i("balance_failed")
+                l.contains("hard failure") || l.contains("not successful") || l.contains("failed amount") ||
+                    l.contains("abort") -> i("transfer_failed")
+                level == "E" || level == "F" -> i("error")
+                else -> null
+            }
+        }
+
         const val BATCH = 200
         private const val MAX_LINES = 3_000
         private const val MAX_TEXT = 480

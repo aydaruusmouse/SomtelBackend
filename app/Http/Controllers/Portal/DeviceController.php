@@ -21,7 +21,7 @@ class DeviceController extends Controller
         $lf = ListFilter::from($request);
         $devices = $lf->filterCollection(
             DeviceStatus::query()->with('appAccount')->orderByDesc('last_seen_at')->get(),
-            fn (DeviceStatus $d) => implode(' ', [$d->appAccount?->username, $d->appAccount?->name, $d->appAccount?->phone, $d->appAccount?->exchange_number, $d->device_id, $d->app_version, $d->last_error]),
+            fn (DeviceStatus $d) => implode(' ', [$d->appAccount?->username, $d->appAccount?->name, $d->appAccount?->phone, $d->appAccount?->exchange_number, $d->device_id, $d->app_version, $d->last_error, $d->device_maker, $d->device_model, $d->device_name]),
             fn (DeviceStatus $d) => $d->last_seen_at,
         );
 
@@ -62,11 +62,16 @@ class DeviceController extends Controller
     {
         $device->load('appAccount');
         $lf = ListFilter::from($request);
+        // Only classified problems (app 1.13+); older raw lines are noise.
         $logBase = DeviceLog::query()
             ->where('app_account_id', $device->app_account_id)
-            ->where('device_id', $device->device_id);
+            ->where('device_id', $device->device_id)
+            ->whereIn('tag', array_keys(DeviceLog::TYPES))
+            ->when($request->filled('type'), fn ($q) => $q->where('tag', $request->query('type')));
         $logCount = (clone $logBase)->where('logged_at', '>=', now()->subDay())->count();
         if ($request->query('view') === 'logs') {
+            $typeCounts = (clone $logBase)->where('logged_at', '>=', now()->subDay())
+                ->selectRaw('tag, count(*) as n')->groupBy('tag')->pluck('n', 'tag');
             $logs = $lf->apply($logBase, ['message', 'tag', 'level'], 'logged_at')
                 ->orderByDesc('logged_at')->orderByDesc('id')
                 ->paginate(200)->withQueryString();
@@ -75,6 +80,7 @@ class DeviceController extends Controller
                 'device' => $device,
                 'view' => 'logs',
                 'logs' => $logs,
+                'typeCounts' => $typeCounts,
                 'logCount' => $logCount,
             ]);
         }

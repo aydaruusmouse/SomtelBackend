@@ -164,6 +164,13 @@ object DeviceHeartbeat {
             .put("mode", if (prefs.smsTriggerEnabled) "sms" else "loop")
             .put("accessibility_enabled", UssdAccessibilityService.isEnabled(context))
             .put("ussd_busy", BalanceMonitorService.isUssdSessionBusy)
+            .put("device_maker", android.os.Build.MANUFACTURER.orEmpty().take(64))
+            .put("device_model", android.os.Build.MODEL.orEmpty().take(64))
+            .put("android_version", android.os.Build.VERSION.RELEASE.orEmpty().take(16))
+        // Marketing name as shown in the phone's settings (Samsung: "Galaxy A04e"); may be renamed by the user.
+        runCatching {
+            android.provider.Settings.Global.getString(context.contentResolver, "device_name")
+        }.getOrNull()?.takeIf { it.isNotBlank() }?.let { o.put("device_name", it.take(64)) }
 
         prefs.lastParsedBalancePlain.toBigDecimalOrNull()?.let { o.put("last_balance", it.toPlainString()) }
         prefs.lastParsedBalanceAtMs.takeIf { it > 0 }?.let { o.put("last_balance_at_ms", it) }

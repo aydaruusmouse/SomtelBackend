@@ -141,6 +141,9 @@
                             @endif
                         </td>
                         <td>
+                            @if($device->phoneLabel() !== '')
+                                <div style="font-weight:600;">{{ $device->phoneLabel() }}</div>
+                            @endif
                             v{{ $device->app_version ?: '?' }}
                             @if($device->app_version_code !== null && $device->app_version_code < $latestVersionCode)
                                 <span class="badge badge--warn">old</span>

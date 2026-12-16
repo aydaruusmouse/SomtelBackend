@@ -20,7 +20,9 @@
     <a href="{{ route('portal.devices.index') }}" class="cell-sub">← Devices</a>
     <h1>{{ $account?->username ?: $account?->phone ?: 'Device' }}</h1>
     <p>
-        Exchange {{ $account?->exchange_number ?: '—' }} · app v{{ $device->app_version ?: '?' }} ·
+        Exchange {{ $account?->exchange_number ?: '—' }} ·
+        @if($device->phoneLabel() !== '') <strong>{{ $device->phoneLabel() }}</strong> · @endif
+        app v{{ $device->app_version ?: '?' }} ·
         last report {{ $device->last_seen_at?->diffForHumans() ?? 'never' }}.
         Events made while the phone was offline arrive when it reconnects and are marked “sent late”.
     </p>
@@ -39,16 +41,24 @@
 </style>
 <nav class="dl-tabs">
     <a href="{{ route('portal.devices.show', $device) }}" class="dl-tab {{ $view === 'events' ? 'is-active' : '' }}">Events</a>
-    <a href="{{ route('portal.devices.show', [$device, 'view' => 'logs']) }}" class="dl-tab {{ $view === 'logs' ? 'is-active' : '' }}">Error log @if($logCount)<span class="n" title="Lines in the last 24 h">{{ $logCount }}</span>@endif</a>
+    <a href="{{ route('portal.devices.show', [$device, 'view' => 'logs']) }}" class="dl-tab {{ $view === 'logs' ? 'is-active' : '' }}">Problems @if($logCount)<span class="n" title="Lines in the last 24 h">{{ $logCount }}</span>@endif</a>
 </nav>
 
 @if($view === 'logs')
-@include('portal.partials.list-filter', ['placeholder' => 'Search log text, e.g. 546, no screen, timeout…', 'dateLabel' => 'Date', 'keep' => ['view']])
+@if($typeCounts->isNotEmpty())
+<div class="device-filters" style="margin-bottom:.75rem;">
+    <a href="{{ route('portal.devices.show', [$device, 'view' => 'logs']) }}" class="device-filter {{ request('type') ? '' : 'active' }}">All</a>
+    @foreach($typeCounts as $t => $n)
+        <a href="{{ route('portal.devices.show', [$device, 'view' => 'logs', 'type' => $t]) }}" class="device-filter {{ request('type') === $t ? 'active' : '' }}">{{ \App\Models\DeviceLog::TYPES[$t] ?? $t }} <span>{{ $n }}</span></a>
+    @endforeach
+</div>
+@endif
+@include('portal.partials.list-filter', ['placeholder' => 'Search problem text, e.g. 546, step 2…', 'dateLabel' => 'Date', 'keep' => ['view', 'type']])
 <div class="card card--flush">
     <div class="table-wrap">
         <table class="data-table">
             <thead>
-                <tr><th style="width:9.5rem;">When</th><th style="width:3rem;">Level</th><th>Message</th></tr>
+                <tr><th style="width:9.5rem;">When</th><th style="width:14rem;">Problem</th><th>Where · details</th></tr>
             </thead>
             <tbody>
                 @forelse($logs as $log)
@@ -59,13 +69,13 @@
                                 <div class="cell-sub text-warn">sent late · {{ $log->received_at->format('d M H:i') }}</div>
                             @endif
                         </td>
-                        <td><span class="log-level log-level--{{ $log->level }}">{{ $log->level }}</span></td>
+                        <td><span class="log-level log-level--{{ $log->level }}">{{ $log->level }}</span> <strong>{{ $log->typeLabel() }}</strong></td>
                         <td class="log-text">{{ $log->message }}</td>
                     </tr>
                 @empty
                     <tr>
                         <td colspan="3" style="text-align:center;padding:2.5rem;color:var(--text-secondary);">
-                            No log lines yet. The app uploads its warnings and errors with each report (every few minutes, or when it comes back online). Needs app 1.13 or newer.
+                            No problems reported. The app reports failures (Somtel busy, screen timeouts, wrong screen, failed transfers…) with each report, also after time offline. Needs app 1.13 or newer.
                         </td>
                     </tr>
                 @endforelse
