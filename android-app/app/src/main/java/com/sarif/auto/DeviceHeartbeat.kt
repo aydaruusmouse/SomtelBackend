@@ -28,7 +28,8 @@ import java.time.LocalDate
  * Sent every [INTERVAL_MS] while the monitor runs, shortly after every Activity entry, as soon as
  * the network comes back, and once when the monitor stops. The server shows a phone as offline
  * when reports stop arriving. Transfers / errors made offline wait in [DeviceEventQueue] and go
- * up with the next report that gets through. Never sends PINs, recipient numbers or SMS text.
+ * up with the next report that gets through, with the app's warning/error log lines ([DeviceLogQueue],
+ * numbers and PINs masked). Never sends PINs, recipient numbers or SMS text.
  */
 object DeviceHeartbeat {
 
@@ -119,12 +120,16 @@ object DeviceHeartbeat {
         val token = prefs.licenseJwt
         if (token.isNullOrBlank() || !prefs.mayRunAutomation) return@withContext
         val queue = DeviceEventQueue(context)
+        val logs = DeviceLogQueue(context)
         sendLock.withLock {
+            logs.collect()
             // Several rounds only when a backlog built up offline (100 events per report).
             repeat(MAX_ROUNDS) {
                 val events = queue.pending()
+                val logLines = logs.pending()
                 val payload = buildPayload(context, prefs, monitorRunning)
                     .put("events", JSONArray(events))
+                    .put("logs", JSONArray(logLines))
                 try {
                     val reply = AuthApi.sendHeartbeat(BuildConfig.LICENSE_API_BASE_URL, token, payload)
                     reply.optString("flows_version").takeIf { it.isNotEmpty() }?.let {
@@ -143,8 +148,9 @@ object DeviceHeartbeat {
                 }
                 lastOkAtMs = System.currentTimeMillis()
                 queue.remove(events.map { it.optString("id") })
-                Log.d(TAG, "heartbeat ok running=$monitorRunning events=${events.size}")
-                if (events.size < DeviceEventQueue.BATCH) return@withLock
+                logs.removeFirst(logLines.size)
+                Log.d(TAG, "heartbeat ok running=$monitorRunning events=${events.size} logs=${logLines.size}")
+                if (events.size < DeviceEventQueue.BATCH && logLines.size < DeviceLogQueue.BATCH) return@withLock
             }
         }
     }

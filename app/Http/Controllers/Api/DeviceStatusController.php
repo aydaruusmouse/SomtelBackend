@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Api\Concerns\DecodesLicenseBearer;
 use App\Http\Controllers\Controller;
 use App\Models\DeviceEvent;
+use App\Models\DeviceLog;
 use App\Models\DeviceStatus;
 use App\Models\License;
 use App\Models\LicenseActivation;
@@ -50,6 +51,11 @@ class DeviceStatusController extends Controller
             'events.*.amount' => ['nullable', 'numeric', 'min:0'],
             'events.*.status' => ['nullable', 'string', 'in:sent,unconfirmed,failed'],
             'events.*.message' => ['nullable', 'string', 'max:255'],
+            'logs' => ['nullable', 'array', 'max:300'],
+            'logs.*.at_ms' => ['required', 'integer', 'min:0'],
+            'logs.*.level' => ['required', 'string', 'in:V,D,I,W,E,F'],
+            'logs.*.tag' => ['nullable', 'string', 'max:32'],
+            'logs.*.text' => ['required', 'string', 'max:500'],
         ]);
 
         $claims = $this->decodeBearer($request);
@@ -133,11 +139,28 @@ class DeviceStatusController extends Controller
             DeviceEvent::query()->insertOrIgnore($rows);
         }
 
+        $logRows = array_map(fn (array $l) => [
+            'app_account_id' => $accountId,
+            'device_id' => $deviceId,
+            'level' => $l['level'],
+            'tag' => $l['tag'] ?? null,
+            'message' => mb_substr($l['text'], 0, 500),
+            'logged_at' => $this->fromMs($l['at_ms']) ?? $now,
+            'received_at' => $now,
+        ], $data['logs'] ?? []);
+        if ($logRows !== []) {
+            DeviceLog::query()->insert($logRows);
+            if (random_int(1, 50) === 1) {
+                DeviceLog::query()->where('logged_at', '<', now()->subDays(DeviceLog::KEEP_DAYS))->delete();
+            }
+        }
+
         // The phone re-downloads USSD flows only when this changes, and refreshes its license token
         // when the portal changed the license (new end date, revoked) — see LicenseController::refresh.
         return response()->json([
             'ok' => true,
             'events' => count($rows),
+            'logs' => count($logRows),
             'flows_version' => UssdFlow::catalogVersion(),
             'license' => [
                 'status' => $license->isRevoked() ? 'revoked' : ($license->isExpired() ? 'expired' : 'ok'),

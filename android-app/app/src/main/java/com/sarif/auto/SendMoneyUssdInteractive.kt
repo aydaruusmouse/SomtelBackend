@@ -1235,15 +1235,21 @@ object SendMoneyUssdInteractive {
                 // Wrong screen guard: a phone number / amount must never go into a numbered menu
                 // (e.g. a stale "1.Dollar 2.Shilling" screen left after a 546). Stop; the worker retries clean.
                 if (opener.length >= 3 && !opener.startsWith("*")) {
-                    val screen = UssdAccessibilityService.dialogEventTextSince(stepStartedAt)
-                        .ifBlank { lastStepCapture }
+                    // Use the captured screen of the last step; the dialog event can still be the menu
+                    // shown just before it. Only block when neither of them asks for input.
+                    val event = UssdAccessibilityService.dialogEventTextSince(stepStartedAt)
+                    val screen = lastStepCapture.ifBlank { event }
+                    val inputRx = Regex("(?i)geli|enter|qor")
                     val isMenu = Regex("""(^|\s)1\s*\.""").containsMatchIn(screen) &&
                         Regex("""(^|\s)2\s*\.""").containsMatchIn(screen)
-                    val asksInput = Regex("(?i)geli|enter|qor").containsMatchIn(screen)
+                    val asksInput = inputRx.containsMatchIn(screen) || inputRx.containsMatchIn(event)
                     if (isMenu && !asksInput) {
                         Log.w(TAG, "sendMoney: menu on screen, step expects input — wrong screen, abort + retry clean")
+                        // Disarm any queued input first, so nothing is typed while we close the screen.
+                        UssdPinBridge.abortSession()
                         appendAndNotify(UssdResult.Failure(UssdResult.FAILURE_USSD_LAUNCH, "wrong USSD screen"))
                         UssdAccessibilityService.recoverStaleUssdSession(appCtx)
+                        UssdAccessibilityService.dismissUntilClear(appCtx, timeoutMs = 2_500L)
                         return@withContext finish()
                     }
                 }

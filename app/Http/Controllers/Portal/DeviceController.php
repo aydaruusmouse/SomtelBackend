@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portal;
 use App\Support\ListFilter;
 use App\Http\Controllers\Controller;
 use App\Models\DeviceEvent;
+use App\Models\DeviceLog;
 use App\Models\DeviceStatus;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -60,6 +61,23 @@ class DeviceController extends Controller
     public function show(Request $request, DeviceStatus $device): View
     {
         $device->load('appAccount');
+        $lf = ListFilter::from($request);
+        $logBase = DeviceLog::query()
+            ->where('app_account_id', $device->app_account_id)
+            ->where('device_id', $device->device_id);
+        $logCount = (clone $logBase)->where('logged_at', '>=', now()->subDay())->count();
+        if ($request->query('view') === 'logs') {
+            $logs = $lf->apply($logBase, ['message', 'tag', 'level'], 'logged_at')
+                ->orderByDesc('logged_at')->orderByDesc('id')
+                ->paginate(200)->withQueryString();
+
+            return view('portal.devices.show', [
+                'device' => $device,
+                'view' => 'logs',
+                'logs' => $logs,
+                'logCount' => $logCount,
+            ]);
+        }
         $events = ListFilter::from($request)->apply(DeviceEvent::query(), ['type', 'status', 'message', 'amount'], 'occurred_at')
             ->where('app_account_id', $device->app_account_id)
             ->where('device_id', $device->device_id)
@@ -70,7 +88,9 @@ class DeviceController extends Controller
 
         return view('portal.devices.show', [
             'device' => $device,
+            'view' => 'events',
             'events' => $events,
+            'logCount' => $logCount,
         ]);
     }
 }

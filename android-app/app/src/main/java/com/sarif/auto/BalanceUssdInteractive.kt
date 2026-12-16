@@ -356,6 +356,9 @@ object BalanceUssdInteractive {
      * PIN steps through a PIN session, menu numbers through a menu session. Stops at the first
      * step whose screen never comes.
      */
+    private fun looksLikeTransferScreen(t: String): Boolean =
+        Regex("(?i)diraysaa|geli\\s+lacagta|lamabarka|lambarka\\s+macmiil|ayaad\\s+u\\s+dir").containsMatchIn(t)
+
     private suspend fun walkStepsInPopup(
         executor: UssdExecutor,
         steps: List<String>,
@@ -436,6 +439,15 @@ object BalanceUssdInteractive {
                     delay(200L)
                 }
                 onResult(UssdResult.Failure(-6, "accessibility step timeout"))
+                return
+            }
+            // Safety: a balance check must never walk a send-money screen (left over from a transfer).
+            val ev = UssdAccessibilityService.dialogEventTextSince(openerLaunchedAt)
+            if (looksLikeTransferScreen(captured) || looksLikeTransferScreen(ev)) {
+                UssdPinBridge.abortSession()
+                Log.w(TAG, "interactive: transfer screen during balance check — cancel, no PIN")
+                UssdAccessibilityService.recoverStaleUssdSession(executor.appContext)
+                onResult(UssdResult.Failure(-6, "transfer screen during balance check"))
                 return
             }
             Log.d(TAG, "interactive: popup step ${i + 1} ok")

@@ -165,4 +165,33 @@ class DeviceHeartbeatTest extends TestCase
             ->assertSee('unconfirmed')
             ->assertSee('sent late');
     }
+
+    public function test_error_log_lines_are_stored_and_shown(): void
+    {
+        [, $token] = $this->activatedDevice();
+        $this->withToken($token)->postJson('/api/v1/device/heartbeat', $this->payload([
+            'logs' => [
+                ['at_ms' => now()->subMinutes(30)->getTimestampMs(), 'level' => 'W', 'tag' => 'SarifAuto', 'text' => 'sendMoney: menu on screen, step expects input — wrong screen'],
+                ['at_ms' => now()->subMinutes(5)->getTimestampMs(), 'level' => 'E', 'tag' => 'SarifAuto', 'text' => 'SMS startup: cycle error on attempt=2'],
+            ],
+        ]))->assertOk()->assertJson(['logs' => 2]);
+
+        $this->assertSame(2, \App\Models\DeviceLog::query()->count());
+
+        $admin = User::factory()->create();
+        $id = DeviceStatus::query()->first()->id;
+        $this->actingAs($admin)->get("/portal/devices/{$id}?view=logs")
+            ->assertOk()->assertSee('wrong screen')->assertSee('cycle error')->assertSee('sent late');
+        $this->actingAs($admin)->get("/portal/devices/{$id}?view=logs&q=cycle")
+            ->assertOk()->assertSee('cycle error')->assertDontSee('wrong screen');
+        $this->actingAs($admin)->get("/portal/devices/{$id}")->assertOk()->assertSee('Error log');
+    }
+
+    public function test_rejects_bad_log_level(): void
+    {
+        [, $token] = $this->activatedDevice();
+        $this->withToken($token)->postJson('/api/v1/device/heartbeat', $this->payload([
+            'logs' => [['at_ms' => 1, 'level' => 'X', 'text' => 'x']],
+        ]))->assertStatus(422);
+    }
 }
