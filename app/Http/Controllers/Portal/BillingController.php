@@ -19,7 +19,7 @@ class BillingController extends Controller
     {
         $status = (string) $request->query('status', LicensePayment::PENDING);
         $payments = ListFilter::from($request)->apply(LicensePayment::query(), ['reference', 'payer_phone', 'plan_name', 'channel_name', 'appAccount.username', 'appAccount.phone', 'appAccount.exchange_number'])
-            ->with(['license.appAccount'])
+            ->with(['license.appAccount', 'recordedBy'])
             ->when($status !== 'all', fn ($q) => $q->where('status', $status))
             ->latest()
             ->paginate(30)
@@ -30,6 +30,7 @@ class BillingController extends Controller
             'payments' => $payments,
             'pendingCount' => LicensePayment::query()->where('status', LicensePayment::PENDING)->count(),
             'plans' => LicensePlan::query()->orderBy('sort')->orderBy('days')->get(),
+            'allAccounts' => \App\Models\AppAccount::query()->orderBy('username')->get(['id', 'username', 'phone', 'exchange_number']),
             'channels' => PaymentChannel::query()->orderBy('sort')->orderBy('id')->get(),
             'settings' => $settings = BillingSetting::current(),
             'approvedMonth' => LicensePayment::query()->where('status', LicensePayment::APPROVED)
@@ -39,6 +40,57 @@ class BillingController extends Controller
                 ->whereBetween('expires_at', [now()->subDays($settings->grace_days), now()->addDays(max(7, $settings->reminder_days_before))])
                 ->orderBy('expires_at')->limit(12)->get(),
         ]);
+    }
+
+    /** Admin records a payment taken by hand (cash, ZAAD…); optional discount, partial amounts allowed. */
+    public function record(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'app_account_id' => ['required', 'integer', 'exists:app_accounts,id'],
+            'license_plan_id' => ['nullable', 'integer', 'exists:license_plans,id'],
+            'days' => ['required', 'integer', 'min:1', 'max:3650'],
+            'list_price' => ['required', 'numeric', 'min:0', 'max:100000'],
+            'discount' => ['nullable', 'numeric', 'min:0', 'lte:list_price'],
+            'amount' => ['required', 'numeric', 'min:0', 'max:100000'],
+            'currency' => ['required', 'in:USD,SLSH'],
+            'method' => ['required', 'in:'.implode(',', LicensePayment::METHODS)],
+            'reference' => ['nullable', 'string', 'max:120'],
+            'paid_at' => ['required', 'date', 'before_or_equal:tomorrow'],
+            'extend' => ['nullable', 'boolean'],
+            'note' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $account = \App\Models\AppAccount::query()->findOrFail($data['app_account_id']);
+        $license = $account->primaryLicense();
+        if ($license === null) {
+            return back()->withErrors(['app_account_id' => 'This customer has no license yet.'])->withInput();
+        }
+        $plan = isset($data['license_plan_id']) ? LicensePlan::query()->find($data['license_plan_id']) : null;
+        $extend = $request->boolean('extend');
+
+        $payment = LicensePayment::recordManual([
+            'license_id' => $license->id,
+            'app_account_id' => $account->id,
+            'license_plan_id' => $plan?->id,
+            'plan_name' => $plan?->name ?? ($data['days'].' days'),
+            'days' => (int) $data['days'],
+            'list_price' => (float) $data['list_price'],
+            'discount' => (float) ($data['discount'] ?? 0),
+            'amount' => (float) $data['amount'],
+            'currency' => $data['currency'],
+            'method' => $data['method'],
+            'reference' => $data['reference'] ?? null,
+            'paid_at' => \Illuminate\Support\Carbon::parse($data['paid_at']),
+            'note' => $data['note'] ?? null,
+        ], $extend, $request->user()?->id);
+
+        $msg = 'Payment recorded for '.($account->username ?: $account->phone).'.';
+        if ($payment->isPartial()) {
+            $msg .= ' Partial: $'.number_format($payment->balanceDue(), 2).' still due.';
+        }
+        $msg .= $extend ? ' License extended to '.$payment->extended_to?->format('Y-m-d').'.' : ' License not extended.';
+
+        return back()->with('status', $msg);
     }
 
     public function approve(Request $request, LicensePayment $payment): RedirectResponse

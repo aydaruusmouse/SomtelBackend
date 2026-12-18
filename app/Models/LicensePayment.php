@@ -12,10 +12,17 @@ class LicensePayment extends Model
     public const APPROVED = 'approved';
     public const REJECTED = 'rejected';
 
+    public const SOURCE_APP = 'app';
+    public const SOURCE_MANUAL = 'manual';
+
+    /** How a manual payment was made. */
+    public const METHODS = ['Cash', 'ZAAD', 'eDahab', 'Bank', 'Other'];
+
     protected $fillable = [
         'license_id', 'app_account_id', 'license_plan_id', 'payment_channel_id',
         'plan_name', 'days', 'amount', 'currency', 'channel_name',
         'reference', 'payer_phone', 'device_id', 'status', 'admin_note', 'decided_at', 'extended_to',
+        'source', 'list_price', 'discount', 'paid_at', 'extends_license', 'recorded_by',
     ];
 
     protected function casts(): array
@@ -23,6 +30,10 @@ class LicensePayment extends Model
         return [
             'days' => 'integer',
             'amount' => 'decimal:2',
+            'list_price' => 'decimal:2',
+            'discount' => 'decimal:2',
+            'paid_at' => 'datetime',
+            'extends_license' => 'boolean',
             'decided_at' => 'datetime',
             'extended_to' => 'datetime',
         ];
@@ -36,6 +47,83 @@ class LicensePayment extends Model
     public function appAccount(): BelongsTo
     {
         return $this->belongsTo(AppAccount::class);
+    }
+
+    public function recordedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'recorded_by');
+    }
+
+    public function isManual(): bool
+    {
+        return $this->source === self::SOURCE_MANUAL;
+    }
+
+    /** What the customer owed for this payment: list price minus discount (null when unknown). */
+    public function amountDue(): ?float
+    {
+        if ($this->list_price === null) {
+            return null;
+        }
+
+        return max(0, round((float) $this->list_price - (float) $this->discount, 2));
+    }
+
+    /** Still unpaid on this payment (0 when paid in full or unknown). */
+    public function balanceDue(): float
+    {
+        $due = $this->amountDue();
+
+        return $due === null ? 0.0 : max(0, round($due - (float) $this->amount, 2));
+    }
+
+    public function isPartial(): bool
+    {
+        return $this->status === self::APPROVED && $this->balanceDue() > 0;
+    }
+
+    /**
+     * A payment an admin took by hand (cash, ZAAD…): saved as approved. With $extend the plan's
+     * days are added to the license (from its end when still running, else from today).
+     *
+     * @param  array{license_id:int, app_account_id:int, license_plan_id:?int, plan_name:string, days:int,
+     *   list_price:?float, discount:float, amount:float, currency:string, method:string, reference:?string,
+     *   paid_at:\Carbon\CarbonInterface, note:?string}  $d
+     */
+    public static function recordManual(array $d, bool $extend, ?int $adminId): self
+    {
+        return DB::transaction(function () use ($d, $extend, $adminId) {
+            $to = null;
+            if ($extend) {
+                /** @var License $license */
+                $license = License::query()->lockForUpdate()->findOrFail($d['license_id']);
+                $from = ($license->expires_at !== null && $license->expires_at->isFuture()) ? $license->expires_at : now();
+                $to = $from->copy()->addDays($d['days']);
+                $license->update(['expires_at' => $to, 'revoked_at' => null]);
+            }
+
+            return self::query()->create([
+                'license_id' => $d['license_id'],
+                'app_account_id' => $d['app_account_id'],
+                'license_plan_id' => $d['license_plan_id'],
+                'plan_name' => $d['plan_name'],
+                'days' => $d['days'],
+                'amount' => $d['amount'],
+                'list_price' => $d['list_price'],
+                'discount' => $d['discount'],
+                'currency' => $d['currency'],
+                'channel_name' => $d['method'],
+                'reference' => (string) ($d['reference'] ?? ''),
+                'status' => self::APPROVED,
+                'source' => self::SOURCE_MANUAL,
+                'paid_at' => $d['paid_at'],
+                'extends_license' => $extend,
+                'recorded_by' => $adminId,
+                'admin_note' => $d['note'],
+                'decided_at' => now(),
+                'extended_to' => $to,
+            ]);
+        });
     }
 
     /**

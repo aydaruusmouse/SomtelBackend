@@ -21,7 +21,9 @@ class CustomerController extends Controller
             ->with([
                 'agent',
                 'licenses' => fn ($q) => $q->orderByDesc('id'),
+                'payments',
             ])
+            ->when($request->query('pay'), fn ($q, $pay) => self::filterByPayment($q, (string) $pay))
             ->orderByDesc('id')
             ->simplePaginate(20)
             ->withQueryString();
@@ -30,7 +32,35 @@ class CustomerController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'code', 'is_active']);
 
-        return view('portal.customers.index', compact('accounts', 'agents'));
+        $billing = \App\Models\BillingSetting::current();
+        $plans = \App\Models\LicensePlan::query()->orderBy('sort')->orderBy('days')->get();
+        $allAccounts = AppAccount::query()->orderBy('username')->get(['id', 'username', 'phone', 'exchange_number']);
+
+        return view('portal.customers.index', compact('accounts', 'agents', 'billing', 'plans', 'allAccounts'));
+    }
+
+    /** ?pay=paid|due_soon|due|partial|pending|never — matches the Payment badge. */
+    private static function filterByPayment($q, string $pay)
+    {
+        $reminder = max(1, (int) \App\Models\BillingSetting::current()->reminder_days_before);
+        $latestLicense = fn ($cb) => $q->whereHas('licenses', function ($l) use ($cb) {
+            $l->whereRaw('licenses.id = (select max(l2.id) from licenses l2 where l2.app_account_id = licenses.app_account_id)');
+            $cb($l);
+        });
+        $pending = fn ($p) => $p->where('status', \App\Models\LicensePayment::PENDING);
+        $partial = fn ($p) => $p->where('status', \App\Models\LicensePayment::APPROVED)
+            ->whereNotNull('list_price')->whereRaw('list_price - discount - amount > 0.004');
+
+        return match ($pay) {
+            'pending' => $q->whereHas('payments', $pending),
+            'partial' => $q->whereHas('payments', $partial)->whereDoesntHave('payments', $pending),
+            'due' => $latestLicense(fn ($l) => $l->where('expires_at', '<', now())),
+            'due_soon' => $latestLicense(fn ($l) => $l->whereBetween('expires_at', [now(), now()->addDays($reminder)])),
+            'paid' => $latestLicense(fn ($l) => $l->where('expires_at', '>', now()->addDays($reminder)))
+                ->whereHas('payments', fn ($p) => $p->where('status', \App\Models\LicensePayment::APPROVED)),
+            'never' => $q->whereDoesntHave('payments', fn ($p) => $p->where('status', \App\Models\LicensePayment::APPROVED)),
+            default => $q,
+        };
     }
 
     public function create(): RedirectResponse

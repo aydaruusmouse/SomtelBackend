@@ -1122,6 +1122,7 @@
         document.addEventListener('turbo:load', updatePortalSidebarActive);
         document.addEventListener('DOMContentLoaded', updatePortalSidebarActive);
 
+        window.openModal = function (id) { openModal(id); };
         function openModal(id) {
             var el = document.getElementById(id);
             if (!el) return;

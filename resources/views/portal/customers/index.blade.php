@@ -11,7 +11,13 @@
     <button type="button" class="btn btn--primary" data-open-modal="modal-new-customer">+ New customer</button>
 </div>
 
-@include('portal.partials.list-filter', ['placeholder' => 'Search name, exchange #, phone or agent…', 'dateLabel' => 'Created'])
+<div class="device-filters">
+    @foreach(['' => 'All', 'paid' => 'Paid', 'partial' => 'Partial', 'due_soon' => 'Due soon', 'due' => 'Due', 'pending' => 'Pending', 'never' => 'Never paid'] as $key => $label)
+        <a href="{{ route('portal.customers.index', array_filter(array_merge(request()->only(['q', 'from', 'to']), ['pay' => $key]))) }}"
+           class="device-filter {{ (string) request('pay') === $key ? 'active' : '' }}">{{ $label }}</a>
+    @endforeach
+</div>
+@include('portal.partials.list-filter', ['placeholder' => 'Search name, exchange #, phone or agent…', 'dateLabel' => 'Created', 'keep' => ['pay']])
 <div class="card card--flush">
     <div class="table-wrap">
         <table class="data-table data-table--customers">
@@ -23,6 +29,7 @@
                     <th class="col-data">Agent</th>
                     <th class="col-status">Status</th>
                     <th class="col-remaining">Remaining</th>
+                    <th class="col-payment">Payment</th>
                     <th class="col-actions">Actions</th>
                 </tr>
             </thead>
@@ -43,6 +50,11 @@
                         </td>
                         <td class="col-status">@include('portal.partials.license-status', ['account' => $account])</td>
                         <td class="col-remaining">{{ $license?->remainingDaysLabel() ?? '—' }}</td>
+                        @php $pay = $account->paymentState($billing); @endphp
+                        <td class="col-payment">
+                            <span class="pay-badge pay-badge--{{ $pay['key'] }}">{{ $pay['label'] }}</span>
+                            @if($pay['sub'])<div class="cell-sub">{{ $pay['sub'] }}</div>@endif
+                        </td>
                         <td class="col-actions cell-actions">
                             <button type="button" class="btn btn--secondary btn--tiny"
                                 data-open-modal="modal-edit-customer"
@@ -51,12 +63,16 @@
                                 data-exchange_number="{{ $account->exchange_number }}"
                                 data-phone="{{ $account->phone }}"
                                 data-agent_id="{{ $account->agent_id }}">Edit</button>
+                            <button type="button" class="btn btn--secondary btn--tiny"
+                                data-open-modal="modal-record-payment"
+                                data-edit-action="{{ route('portal.billing.record') }}"
+                                data-app_account_id="{{ $account->id }}">Pay</button>
                             <a href="{{ route('portal.customers.show', $account) }}" class="link-arrow">Open</a>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" style="text-align:center;padding:2.5rem;color:var(--text-secondary);">
+                        <td colspan="8" style="text-align:center;padding:2.5rem;color:var(--text-secondary);">
                             No customers yet. Create one to issue the first license.
                         </td>
                     </tr>
@@ -91,4 +107,13 @@
     'includeAgent' => true,
     'agents' => $agents,
 ])
+<style>
+    .pay-badge { display:inline-block; padding:.15rem .55rem; border-radius:999px; font-size:.75rem; font-weight:600; white-space:nowrap; }
+    .pay-badge--paid { background:#ecfdf5; color:#047857; }
+    .pay-badge--partial, .pay-badge--due_soon { background:#fffbeb; color:#b45309; }
+    .pay-badge--due { background:#fef2f2; color:#b91c1c; }
+    .pay-badge--pending { background:#eef2ff; color:#4338ca; }
+    .pay-badge--never { background:#f1f5f9; color:#64748b; }
+</style>
+@include('portal.partials.modal-record-payment')
 @endsection

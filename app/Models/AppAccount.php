@@ -45,6 +45,52 @@ class AppAccount extends Model
         return $this->belongsTo(Agent::class);
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(LicensePayment::class);
+    }
+
+    /**
+     * Payment badge for the portal: paid / partial / due_soon / due / pending / never.
+     *
+     * @return array{key:string, label:string, sub:?string}
+     */
+    public function paymentState(BillingSetting $settings): array
+    {
+        $payments = $this->relationLoaded('payments') ? $this->payments : $this->payments()->get();
+        $approved = $payments->where('status', LicensePayment::APPROVED)->sortByDesc(fn ($p) => $p->paid_at ?? $p->decided_at ?? $p->created_at);
+        $last = $approved->first();
+        $lastLine = $last
+            ? '$'.number_format((float) $last->amount, 2).' · '.($last->channel_name ?: 'App').' · '.($last->paid_at ?? $last->decided_at ?? $last->created_at)->format('d M')
+            : null;
+
+        if ($payments->contains('status', LicensePayment::PENDING)) {
+            return ['key' => 'pending', 'label' => 'Pending approval', 'sub' => $lastLine];
+        }
+        if ($last && $last->isPartial()) {
+            return ['key' => 'partial', 'label' => 'Partial · $'.number_format($last->balanceDue(), 2).' due', 'sub' => $lastLine];
+        }
+
+        $expires = $this->primaryLicense()?->expires_at;
+        if ($expires === null) {
+            return $last ? ['key' => 'paid', 'label' => 'Paid', 'sub' => $lastLine] : ['key' => 'never', 'label' => 'Never paid', 'sub' => null];
+        }
+        if ($expires->isPast()) {
+            $days = (int) $expires->diffInDays(now());
+
+            return ['key' => 'due', 'label' => 'Due · expired '.($days < 1 ? 'today' : $days.' day'.($days === 1 ? '' : 's').' ago'), 'sub' => $lastLine];
+        }
+        if ($expires->lte(now()->addDays(max(1, (int) $settings->reminder_days_before)))) {
+            $days = max(0, (int) ceil(now()->diffInHours($expires) / 24));
+
+            return ['key' => 'due_soon', 'label' => 'Due soon · '.$days.' day'.($days === 1 ? '' : 's'), 'sub' => $lastLine];
+        }
+
+        return $last
+            ? ['key' => 'paid', 'label' => 'Paid · until '.$expires->format('d M'), 'sub' => $lastLine]
+            : ['key' => 'never', 'label' => 'Never paid · until '.$expires->format('d M'), 'sub' => null];
+    }
+
     public function licenses(): HasMany
     {
         return $this->hasMany(License::class, 'app_account_id');

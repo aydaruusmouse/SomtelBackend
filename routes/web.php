@@ -54,6 +54,7 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/licenses/{license}/extend', [CustomerController::class, 'extendLicense'])->name('licenses.extend');
         Route::post('/licenses/{license}/add-days', [CustomerController::class, 'addDays'])->name('licenses.add-days');
         Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
+        Route::post('/billing/payments/record', [BillingController::class, 'record'])->name('billing.record');
         Route::post('/billing/payments/{payment}/approve', [BillingController::class, 'approve'])->name('billing.approve');
         Route::post('/billing/payments/{payment}/reject', [BillingController::class, 'reject'])->name('billing.reject');
         Route::post('/billing/settings', [BillingController::class, 'saveSettings'])->name('billing.settings.save');

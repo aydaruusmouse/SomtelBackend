@@ -98,7 +98,8 @@
 {{-- Payments --}}
 <div class="card">
     <div class="bl-head">
-        <div><h2>Payments</h2><p>What customers reported paying from the app.</p></div>
+        <div><h2>Payments</h2><p>What customers reported paying from the app, and payments you recorded by hand.</p></div>
+        <button type="button" class="btn btn--primary btn--tiny" data-open-modal="modal-record-payment">+ Record payment</button>
     </div>
     <nav class="bl-tabs">
         @foreach (['pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected', 'all' => 'All'] as $key => $label)
@@ -112,7 +113,8 @@
             <tbody>
             @forelse ($payments as $p)
                 <tr>
-                    <td>{{ $p->created_at->timezone($tz)->format('d M Y') }}<div class="hint">{{ $p->created_at->timezone($tz)->format('H:i') }}</div></td>
+                    @php $when = $p->paid_at ?? $p->created_at; @endphp
+                    <td>{{ $when->timezone($tz)->format('d M Y') }}<div class="hint">{{ $p->isManual() ? 'recorded '.$p->created_at->timezone($tz)->format('d M H:i') : $when->timezone($tz)->format('H:i') }}</div></td>
                     <td>
                         @if ($p->license?->appAccount)
                             <a href="{{ route('portal.customers.show', $p->license->appAccount) }}" data-turbo-frame="_top"><b>{{ $p->license->appAccount->username ?? $p->license->appAccount->phone }}</b></a>
@@ -120,12 +122,17 @@
                         @else — @endif
                     </td>
                     <td>{{ $p->plan_name }}<div class="hint">+{{ $p->days }} days</div></td>
-                    <td><b>{{ number_format((float) $p->amount, 2) }} {{ $p->currency }}</b>@if ($p->currency === 'USD')<div class="hint">≈ {{ number_format($settings->slsh($p->amount)) }} SLSH</div>@endif</td>
-                    <td>{{ $p->channel_name }}</td>
+                    <td>
+                        <b>{{ number_format((float) $p->amount, 2) }} {{ $p->currency }}</b>
+                        @if ((float) $p->discount > 0)<div class="hint">price {{ number_format((float) $p->list_price, 2) }} − discount {{ number_format((float) $p->discount, 2) }}</div>@endif
+                        @if ($p->isPartial())<div class="hint" style="color:var(--warning);font-weight:600;">Partial · {{ number_format($p->balanceDue(), 2) }} {{ $p->currency }} due</div>@endif
+                        @if ($p->currency === 'USD')<div class="hint">≈ {{ number_format($settings->slsh($p->amount)) }} SLSH</div>@endif
+                    </td>
+                    <td>{{ $p->channel_name }}@if ($p->isManual())<div><span class="badge badge--muted">Manual</span></div>@if ($p->recordedBy)<div class="hint">by {{ $p->recordedBy->name }}</div>@endif @endif</td>
                     <td><span class="cell-mono">{{ $p->payer_phone ?: '—' }}</span>@if ($p->reference)<div class="hint">ref {{ $p->reference }}</div>@endif</td>
                     <td>
                         <span class="pill pill--{{ $p->status }}">{{ ucfirst($p->status) }}</span>
-                        @if ($p->extended_to)<div class="hint">until {{ $p->extended_to->timezone($tz)->format('d M Y') }}</div>@endif
+                        @if ($p->extended_to)<div class="hint">until {{ $p->extended_to->timezone($tz)->format('d M Y') }}</div>@elseif ($p->isManual() && ! $p->extends_license)<div class="hint">license not extended</div>@endif
                         @if ($p->admin_note)<div class="hint">{{ $p->admin_note }}</div>@endif
                     </td>
                     <td style="white-space:nowrap;text-align:right;">
@@ -215,6 +222,7 @@
 </div>
 
 {{-- Modals --}}
+@include('portal.partials.modal-record-payment')
 @foreach ($plans->concat([null]) as $plan)
 <div id="m-plan-{{ $plan?->id ?? 'new' }}" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card" style="max-width:520px;">
