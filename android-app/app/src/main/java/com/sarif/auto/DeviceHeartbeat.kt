@@ -37,7 +37,14 @@ object DeviceHeartbeat {
     private const val INTERVAL_MS = 3 * 60_000L
     /** Coalesce bursts (transfer + receipt + summary) into one report. */
     private const val KICK_DELAY_MS = 4_000L
-    private const val MAX_ROUNDS = 10
+    private const val MAX_ROUNDS = 25
+    /**
+     * Keep each report small: the server drops request bodies over ~16 KB (empty body → 422),
+     * so a backlog goes up in several small reports instead of one big one.
+     */
+    private const val EVENTS_PER_REPORT = 25
+    private const val LOGS_PER_REPORT = 30
+    private const val MAX_BODY_CHARS = 12_000
 
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @Volatile private var loopJob: Job? = null
@@ -125,11 +132,19 @@ object DeviceHeartbeat {
             logs.collect()
             // Several rounds only when a backlog built up offline (100 events per report).
             repeat(MAX_ROUNDS) {
-                val events = queue.pending()
-                val logLines = logs.pending()
-                val payload = buildPayload(context, prefs, monitorRunning)
+                var events = queue.pending().take(EVENTS_PER_REPORT)
+                var logLines = logs.pending().take(LOGS_PER_REPORT)
+                var payload = buildPayload(context, prefs, monitorRunning)
                     .put("events", JSONArray(events))
                     .put("logs", JSONArray(logLines))
+                // Still too big (long messages): halve until it fits.
+                while (payload.toString().length > MAX_BODY_CHARS && (events.size > 1 || logLines.isNotEmpty())) {
+                    if (logLines.isNotEmpty()) logLines = logLines.take(logLines.size / 2)
+                    else events = events.take(events.size / 2)
+                    payload = buildPayload(context, prefs, monitorRunning)
+                        .put("events", JSONArray(events))
+                        .put("logs", JSONArray(logLines))
+                }
                 try {
                     val reply = AuthApi.sendHeartbeat(BuildConfig.LICENSE_API_BASE_URL, token, payload)
                     reply.optString("flows_version").takeIf { it.isNotEmpty() }?.let {
@@ -150,7 +165,7 @@ object DeviceHeartbeat {
                 queue.remove(events.map { it.optString("id") })
                 logs.removeFirst(logLines.size)
                 Log.d(TAG, "heartbeat ok running=$monitorRunning events=${events.size} logs=${logLines.size}")
-                if (events.size < DeviceEventQueue.BATCH && logLines.size < DeviceLogQueue.BATCH) return@withLock
+                if (queue.size() == 0 && logs.size() == 0) return@withLock
             }
         }
     }

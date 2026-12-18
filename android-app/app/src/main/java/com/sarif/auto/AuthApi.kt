@@ -172,7 +172,15 @@ object AuthApi {
                 .post(payload.toString().toRequestBody(jsonMedia))
                 .build()
             client.newCall(req).execute().use { resp ->
-                if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
+                if (!resp.isSuccessful) {
+                    // 422 = the server rejected a field: say which, so it can be fixed.
+                    val detail = runCatching {
+                        val j = JSONObject(resp.body?.string().orEmpty())
+                        j.optJSONObject("errors")?.let { e -> e.keys().asSequence().take(3).joinToString { k -> "$k: ${e.optJSONArray(k)?.optString(0)}" } }
+                            ?: j.optString("message")
+                    }.getOrNull().orEmpty()
+                    throw IOException("HTTP ${resp.code} ${detail.take(300)}".trim())
+                }
                 runCatching { JSONObject(resp.body?.string().orEmpty()) }.getOrDefault(JSONObject())
             }
         }

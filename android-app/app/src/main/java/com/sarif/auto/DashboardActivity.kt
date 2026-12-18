@@ -277,7 +277,7 @@ class DashboardActivity : AppCompatActivity() {
         return true
     }
 
-    private fun startMonitorFromUi() {
+    private fun startMonitorFromUi(skipBackgroundCheck: Boolean = false) {
         if (!hasRequiredPermissions()) {
             requestNeededPermissions()
             return
@@ -335,6 +335,10 @@ class DashboardActivity : AppCompatActivity() {
                 return
             }
         }
+        // Infinix/Tecno/Xiaomi/Oppo…: battery saver, background limits and auto-start stop USSD reading.
+        if (!skipBackgroundCheck &&
+            !BackgroundGuard.checkBeforeStart(this) { startMonitorFromUi(skipBackgroundCheck = true) }
+        ) return
         try {
             BalanceMonitorService.start(this)
             prefs.monitorShouldRun = true

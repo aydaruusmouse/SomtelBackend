@@ -562,4 +562,11 @@
     <string name="renew_notify_title_stopped">Sending has stopped</string>
     <string name="renew_notify_tap">tap to renew</string>
     <string name="btn_renew">Renew</string>
+    <string name="bg_guard_title">Keep Duliye running</string>
+    <string name="bg_guard_message">This phone can stop or slow Duliye in the background, so USSD screens are missed and the balance check gets stuck. Fix these, then press Play again:</string>
+    <string name="bg_guard_battery">Battery: set Duliye to “No restrictions / Don\'t optimize”</string>
+    <string name="bg_guard_background">Background: allow Duliye to run in the background</string>
+    <string name="bg_guard_autostart">Auto-start: turn Duliye on in the phone manager (Auto-start / App launch), and lock it in Recent apps</string>
+    <string name="bg_guard_fix">Fix now</string>
+    <string name="bg_guard_start_anyway">Start anyway</string>
 </resources>
